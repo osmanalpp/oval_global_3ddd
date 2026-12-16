@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --oval-navy: #002B5B;
+    --oval-obsidian: #020A18;
+    --oval-royal: #0057FF;
+    --oval-sky: #38BDF8;
+    --oval-ice: #EAF2FF;
+    --oval-white: #FFFFFF;
+    --oval-muted: #64748B;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #002B5B;
+    background-color: #FFFFFF;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .editorial-grid {
+    background-image:
+      linear-gradient(to right, rgba(0, 43, 91, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 43, 91, 0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .editorial-grid-dark {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  /* Awwwards-signature double-sweep hairline hover underline */
+  .hover-sweep {
+    position: relative;
+  }
+  .hover-sweep::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.55s cubic-bezier(0.66, 0, 0.15, 1);
+  }
+  .hover-sweep:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  /* Gradient-sweep scrubbed headline reveal (United Carriers / Awwwards SOTD style) */
+  .scrub-reveal-light {
+    --reveal-progress: 0%;
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+    background-size: 320% 100%;
+    background-position: calc(100% - var(--reveal-progress)) 0;
+    background-image: linear-gradient(
+      90deg,
+      #002B5B 0%,
+      #002B5B 35%,
+      #0057FF 46%,
+      #38BDF8 52%,
+      rgba(0, 43, 91, 0.16) 62%,
+      rgba(0, 43, 91, 0.14) 100%
+    );
+  }
+
+  .scrub-reveal-dark {
+    --reveal-progress: 0%;
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+    background-size: 320% 100%;
+    background-position: calc(100% - var(--reveal-progress)) 0;
+    background-image: linear-gradient(
+      90deg,
+      #FFFFFF 0%,
+      #FFFFFF 35%,
+      #38BDF8 46%,
+      #0057FF 53%,
+      rgba(255, 255, 255, 0.16) 63%,
+      rgba(255, 255, 255, 0.14) 100%
+    );
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oval-royal focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+
+  .focus-ring-dark {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oval-sky focus-visible:ring-offset-2 focus-visible:ring-offset-[#020A18];
+  }
+}
+
+/* Marquee seamless animation */
+@keyframes oval-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-oval-marquee {
+  animation: oval-marquee 28s linear infinite;
+}
+
+.animate-oval-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Custom hairline scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020A18;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E3A5F;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0057FF;
+}

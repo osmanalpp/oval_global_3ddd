@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { IataBadgeMark, TioBadgeMark } from './AccreditationMarks';
@@ -64,8 +64,8 @@ export const CertificationsSection: React.FC = () => {
               </span>
 
               <div>
-                {/* Header Row: Official Emblem + Verified Pill */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-oval-navy/10 pb-6">
+                {/* Header Row: Official Emblem */}
+                <div className="flex items-center border-b border-oval-navy/10 pb-6">
                   <div className="flex h-20 items-center justify-center border border-oval-navy/10 bg-white px-5 shadow-sm">
                     {item.id === 'iata' ? (
                       <IataBadgeMark className="h-14 w-auto" />
@@ -73,17 +73,6 @@ export const CertificationsSection: React.FC = () => {
                       <TioBadgeMark className="h-14 w-auto" />
                     )}
                   </div>
-
-                  <span
-                    className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-[0.16em] uppercase ${
-                      item.id === 'iata'
-                        ? 'border-oval-royal/25 bg-oval-ice/80 text-oval-royal'
-                        : 'border-red-200 bg-red-50/80 text-red-700'
-                    }`}
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>{t.certifications.verifiedLabel}</span>
-                  </span>
                 </div>
 
                 <p className="mt-6 font-mono text-[10px] font-semibold tracking-[0.2em] text-oval-royal uppercase">

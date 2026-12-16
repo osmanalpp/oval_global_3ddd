@@ -161,4 +161,10 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
                 className="h-full bg-gradient-to-r from-oval-navy via-oval-royal to-oval-sky"
                 style={{ width: `${progress}%` }}
               />
-            </d
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};

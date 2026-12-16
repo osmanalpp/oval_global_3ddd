@@ -9,14 +9,14 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'oval-global-language';
+const STORAGE_KEY = 'oval-global-language-v2';
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
-    if (typeof window === 'undefined') return 'en';
+    if (typeof window === 'undefined') return 'tr';
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === 'en' || saved === 'tr' || saved === 'fr') return saved;
-    return 'en';
+    return 'tr';
   });
 
   const setLanguage = (lang: Language) => {

@@ -1,5 +1,4 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -7,7 +6,6 @@ import { useWebGLSupport } from '../hooks/useWebGLSupport';
 import { useDeviceTier } from '../hooks/useDeviceTier';
 import { useInViewRender } from '../hooks/useInViewRender';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { SceneLighting } from '../three/components/SceneLighting';
 import { CanvasErrorBoundary } from './CanvasErrorBoundary';
 import { AirApproachVisual } from './AirApproachVisual';
 
@@ -16,18 +14,18 @@ gsap.registerPlugin(ScrollTrigger);
 const OceanWakeScene = React.lazy(() =>
   import('../three/scenes/OceanWakeScene').then((m) => ({ default: m.OceanWakeScene }))
 );
-const GlobalNetworkGlobe = React.lazy(() =>
-  import('../three/models/GlobalNetworkGlobe').then((m) => ({ default: m.GlobalNetworkGlobe }))
-);
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 /**
- * Zero-Re-Render 60fps 4-Act Pinned Scroll Journey:
- * All curtains, transforms, cutaway peels, and progress bars are written directly to DOM refs
- * inside GSAP ScrollTrigger `onUpdate` — React ONLY re-renders on the 4 discrete Act switches.
- * WebGL canvases pre-mount cleanly when the section approaches and pause/resume via `frameloop`
- * so transitions never stall or stutter mid-scroll.
+ * Zero-Re-Render 60fps 4-Act Physical Logistics Journey:
+ * 01 — AIR FREIGHT: Approaching freighter flying toward camera
+ * 02 — OCEAN FREIGHT: Seamless aerial top-down container vessel & WebGL sea glints
+ * 03 — CONTAINER OPERATIONS: Studio ISO 40FT High Cube container showcase
+ * 04 — WAREHOUSING CUTAWAY: Seamless exterior -> interior architectural cutaway peel
+ *
+ * (The single interactive 3D Turkey -> Africa Globe lives exclusively in #network below,
+ * eliminating visual duplication and freeing a WebGL context for ultra-smooth scrolling.)
  */
 export const ScrollExperience: React.FC = () => {
   const { t, language } = useLanguage();
@@ -38,7 +36,6 @@ export const ScrollExperience: React.FC = () => {
   const wrapperRef = useRef<HTMLElement>(null);
   const { isVisible, hasMounted } = useInViewRender(wrapperRef, '450px 0px');
 
-  // Discrete integer act (0 | 1 | 2 | 3) — only changes 4 times total!
   const [actIndex, setActIndex] = useState(0);
 
   // Zero-re-render mutable refs for silky 60fps scroll choreography
@@ -46,13 +43,16 @@ export const ScrollExperience: React.FC = () => {
   const act2CurtainRef = useRef<HTMLDivElement>(null);
   const act2ShipRef = useRef<HTMLDivElement>(null);
   const act3CurtainRef = useRef<HTMLDivElement>(null);
-  const act3ScaleRef = useRef<HTMLDivElement>(null);
-  const act3CutawayLayerRef = useRef<HTMLDivElement>(null);
-  const act3LaserRef = useRef<HTMLDivElement>(null);
-  const act3PctRef = useRef<HTMLSpanElement>(null);
+  const act3ContainerRef = useRef<HTMLDivElement>(null);
   const act4CurtainRef = useRef<HTMLDivElement>(null);
+  const act4ScaleRef = useRef<HTMLDivElement>(null);
+  const act4CutawayLayerRef = useRef<HTMLDivElement>(null);
+  const act4LaserRef = useRef<HTMLDivElement>(null);
+  const act4PctRef = useRef<HTMLSpanElement>(null);
   const telemetryRef = useRef<HTMLSpanElement>(null);
   const progressBarRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const containerService = t.services.items.find((s) => s.id === 'container');
 
   const acts = [
     {
@@ -80,6 +80,22 @@ export const ScrollExperience: React.FC = () => {
     {
       index: '03',
       shortLabel:
+        language === 'tr' ? 'KONTEYNER' : language === 'fr' ? 'CONTENEURS' : 'CONTAINERS',
+      phase:
+        language === 'tr'
+          ? 'TÜRKİYE → AFRİKA KONTEYNER'
+          : language === 'fr'
+            ? 'ÉQUIPEMENTS CONTENEURS ISO'
+            : 'TURKEY → AFRICA CONTAINERS',
+      title: containerService?.headline ?? 'ISO Container Logistics',
+      description: containerService?.description ?? t.journey.chapters[2].description,
+      telemetry: "ISO 20' DC · 40' DC · 40' HC · REEFER",
+      speedLabel: "40' HC",
+      dark: true,
+    },
+    {
+      index: '04',
+      shortLabel:
         language === 'tr' ? 'DEPOLAMA' : language === 'fr' ? 'ENTREPOSAGE' : 'WAREHOUSING',
       phase: t.journey.chapters[4].phase,
       title: t.journey.chapters[4].title,
@@ -87,17 +103,6 @@ export const ScrollExperience: React.FC = () => {
       telemetry: 'ARCHITECTURAL CUTAWAY · EXPORT CONSOLIDATION',
       speedLabel: 'ZONE A–D',
       dark: false,
-    },
-    {
-      index: '04',
-      shortLabel:
-        language === 'tr' ? 'AFRİKA AĞI' : language === 'fr' ? 'RÉSEAU AFRIQUE' : 'AFRICA NETWORK',
-      phase: t.journey.chapters[5].phase,
-      title: t.journey.chapters[5].title,
-      description: t.journey.chapters[5].description,
-      telemetry: 'AFRICA CORRIDOR · MULTIMODAL INTEGRATION',
-      speedLabel: 'AFRICA',
-      dark: true,
     },
   ];
 
@@ -112,13 +117,13 @@ export const ScrollExperience: React.FC = () => {
       const act2Reveal = clamp01((p - 0.20) / 0.06);
       const act2Local = clamp01((p - 0.24) / 0.25);
       const act3Reveal = clamp01((p - 0.45) / 0.06);
-      const act3Cutaway = clamp01((p - 0.52) / 0.17);
+      const act3Local = clamp01((p - 0.49) / 0.25);
       const act4Reveal = clamp01((p - 0.70) / 0.06);
+      const act4Cutaway = clamp01((p - 0.76) / 0.20);
 
-      // Feed Act 01 approaching aircraft ref directly (0 React re-renders)
       airApproachRef.current = act1Local;
 
-      // Act 02 curtain & top-down ship forward glide
+      // Act 02: Ocean Curtain & Ship Glide
       if (act2CurtainRef.current) {
         act2CurtainRef.current.style.clipPath = `inset(${((1 - act2Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
       }
@@ -128,31 +133,35 @@ export const ScrollExperience: React.FC = () => {
         act2ShipRef.current.style.transform = `translate3d(12%, ${yPct.toFixed(2)}%, 0) scale(${sc.toFixed(3)})`;
       }
 
-      // Act 03 curtain & architectural cutaway peel
+      // Act 03: ISO Container Studio Zoom & Glide
       if (act3CurtainRef.current) {
         act3CurtainRef.current.style.clipPath = `inset(${((1 - act3Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
       }
-      if (act3ScaleRef.current) {
-        act3ScaleRef.current.style.transform = `scale(${(0.98 + act3Cutaway * 0.06).toFixed(3)})`;
-      }
-      if (act3CutawayLayerRef.current) {
-        act3CutawayLayerRef.current.style.clipPath = `inset(0% ${((1 - act3Cutaway) * 100).toFixed(2)}% 0% 0%)`;
-      }
-      if (act3LaserRef.current) {
-        const showLaser = act3Cutaway > 0.03 && act3Cutaway < 0.97;
-        act3LaserRef.current.style.opacity = showLaser ? '1' : '0';
-        act3LaserRef.current.style.left = `${(act3Cutaway * 100).toFixed(2)}%`;
-      }
-      if (act3PctRef.current) {
-        act3PctRef.current.textContent = `${Math.round(act3Cutaway * 100)}%`;
+      if (act3ContainerRef.current && !reducedMotion) {
+        const sc = 1.0 + act3Local * 0.1;
+        const tx = 6 - act3Local * 5;
+        act3ContainerRef.current.style.transform = `translate3d(${tx.toFixed(2)}%, 0%, 0) scale(${sc.toFixed(3)})`;
       }
 
-      // Act 04 globe curtain
+      // Act 04: Warehouse Cutaway Peel
       if (act4CurtainRef.current) {
         act4CurtainRef.current.style.clipPath = `inset(${((1 - act4Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
       }
+      if (act4ScaleRef.current) {
+        act4ScaleRef.current.style.transform = `scale(${(0.98 + act4Cutaway * 0.06).toFixed(3)})`;
+      }
+      if (act4CutawayLayerRef.current) {
+        act4CutawayLayerRef.current.style.clipPath = `inset(0% ${((1 - act4Cutaway) * 100).toFixed(2)}% 0% 0%)`;
+      }
+      if (act4LaserRef.current) {
+        const showLaser = act4Cutaway > 0.03 && act4Cutaway < 0.97;
+        act4LaserRef.current.style.opacity = showLaser ? '1' : '0';
+        act4LaserRef.current.style.left = `${(act4Cutaway * 100).toFixed(2)}%`;
+      }
+      if (act4PctRef.current) {
+        act4PctRef.current.textContent = `${Math.round(act4Cutaway * 100)}%`;
+      }
 
-      // Bottom 4-act progress bars directly via DOM
       for (let i = 0; i < 4; i++) {
         const bar = progressBarRefs.current[i];
         if (bar) {
@@ -165,7 +174,7 @@ export const ScrollExperience: React.FC = () => {
       if (nextAct === 0 && telemetryRef.current) {
         const dist = (3.8 - act1Local * 3.4).toFixed(1);
         const spd = Math.round(835 + act1Local * 85);
-        telemetryRef.current.textContent = `DIST ${dist} KM · ${spd} KM/H · AIR CORRIDOR`;
+        telemetryRef.current.textContent = `DIST ${dist} KM · ${spd} KM/H · AFRICA AIR CORRIDOR`;
       }
 
       if (nextAct !== lastAct) {
@@ -195,7 +204,7 @@ export const ScrollExperience: React.FC = () => {
     if (!wrapperRef.current) return;
     const rect = wrapperRef.current.getBoundingClientRect();
     const totalScrollable = wrapperRef.current.offsetHeight - window.innerHeight;
-    const targetProgress = idx === 0 ? 0.05 : idx === 1 ? 0.36 : idx === 2 ? 0.66 : 0.94;
+    const targetProgress = idx === 0 ? 0.05 : idx === 1 ? 0.36 : idx === 2 ? 0.62 : 0.92;
     const targetY = window.scrollY + rect.top + targetProgress * totalScrollable;
     window.scrollTo({ top: targetY, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
@@ -223,7 +232,7 @@ export const ScrollExperience: React.FC = () => {
                 key={act.index}
                 className="overflow-hidden border border-white/15 bg-white/[0.03]"
               >
-                <div className="relative h-56 w-full overflow-hidden bg-[#001945]">
+                <div className="relative h-56 w-full overflow-hidden bg-[#072640]">
                   {idx === 0 && (
                     <img
                       src="/images/air-approach.jpg"
@@ -242,32 +251,19 @@ export const ScrollExperience: React.FC = () => {
                   )}
                   {idx === 2 && (
                     <img
+                      src="/images/iso-container.jpg"
+                      alt={act.title}
+                      className="h-full w-full object-cover bg-[#EEF4FB]"
+                      loading="lazy"
+                    />
+                  )}
+                  {idx === 3 && (
+                    <img
                       src="/images/warehouse-cutaway.jpg"
                       alt={act.title}
                       className="h-full w-full object-cover bg-white"
                       loading="lazy"
                     />
-                  )}
-                  {idx === 3 && webglSupported && hasMounted && (
-                    <CanvasErrorBoundary scene="globe">
-                      <Suspense fallback={<div className="h-full w-full bg-[#020A18]" />}>
-                        <Canvas
-                          dpr={[1, 1.25]}
-                          frameloop={isVisible ? 'always' : 'never'}
-                          camera={{ position: [0, 0, 5.8], fov: 42 }}
-                        >
-                          <SceneLighting variant="globe" />
-                          <GlobalNetworkGlobe
-                            hubs={t.network.hubs}
-                            selectedHubId="west-africa"
-                            reducedMotion={reducedMotion}
-                            interactive={false}
-                            showLabels={false}
-                            radius={1.85}
-                          />
-                        </Canvas>
-                      </Suspense>
-                    </CanvasErrorBoundary>
                   )}
                   <span className="absolute left-3 top-3 bg-[#020A18]/80 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-oval-sky backdrop-blur-sm">
                     {act.index} · {act.speedLabel}
@@ -288,13 +284,13 @@ export const ScrollExperience: React.FC = () => {
     );
   }
 
-  // Desktop & Tablet Crisp 320vh Pinned 4-Act Experience (Zero Scroll Jank)
+  // Desktop & Tablet Crisp 320vh 4-Act Physical Journey (Zero Duplicate Globe)
   return (
     <section
       id="journey"
       ref={wrapperRef}
       aria-label={t.journey.eyebrow}
-      className="relative h-[320vh] bg-[#020A18]"
+      className="relative h-[320vh] bg-white"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* ================= ACT 01: AIR FREIGHT FLYING TOWARD CAMERA ================= */}
@@ -317,7 +313,6 @@ export const ScrollExperience: React.FC = () => {
           className="absolute inset-0 z-[2] overflow-hidden bg-[#072640] will-change-[clip-path]"
           style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
         >
-          {/* Ambient Full-Bleed Color-Matched Ocean Texture Layer (eliminates any seam) */}
           <div className="pointer-events-none absolute -inset-12 z-0 opacity-90" aria-hidden="true">
             <img
               src="/images/ocean-vessel-topdown.jpg"
@@ -326,7 +321,6 @@ export const ScrollExperience: React.FC = () => {
             />
           </div>
 
-          {/* Crisp Photorealistic 90° Top-Down Container Vessel Sailing Upward */}
           <div
             ref={act2ShipRef}
             className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center will-change-transform"
@@ -349,7 +343,6 @@ export const ScrollExperience: React.FC = () => {
             </div>
           </div>
 
-          {/* Subtle Real-Time WebGL Ocean Sunlight Glints & Sea Spray Overlay */}
           {webglSupported && hasMounted && (
             <div className="pointer-events-none absolute inset-0 z-[2]">
               <CanvasErrorBoundary scene="ocean">
@@ -365,20 +358,52 @@ export const ScrollExperience: React.FC = () => {
             </div>
           )}
 
-          {/* Clean Deep-Sea Left Readability Gradient */}
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-r from-[#04182B]/90 via-[#04182B]/45 via-38% to-transparent" />
         </div>
 
-        {/* ================= ACT 03: ARCHITECTURAL WAREHOUSE CUTAWAY PEEL ================= */}
+        {/* ================= ACT 03: DARK INDUSTRIAL ISO CONTAINER STAGE ================= */}
         <div
           ref={act3CurtainRef}
-          className="absolute inset-0 z-[3] overflow-hidden bg-white will-change-[clip-path]"
+          className="absolute inset-0 z-[3] overflow-hidden bg-[#03132A] will-change-[clip-path]"
+          style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+        >
+          <div className="absolute inset-0 editorial-grid-dark opacity-70" />
+          <div
+            className="pointer-events-none absolute right-[12%] top-1/2 h-[540px] w-[540px] -translate-y-1/2 rounded-full bg-oval-royal/25 blur-[120px]"
+            aria-hidden="true"
+          />
+
+          <div
+            ref={act3ContainerRef}
+            className="absolute inset-0 flex items-center justify-end pr-6 will-change-transform lg:pr-14"
+            style={{ transform: 'translate3d(6%, 0%, 0) scale(1)' }}
+          >
+            <div className="relative h-[64vh] w-[58vw] max-w-[820px] overflow-hidden border border-white/15 bg-[#061C3D] shadow-[0_30px_90px_rgba(0,0,0,0.45)]">
+              <img
+                src="/images/iso-container.jpg"
+                alt="ISO 40FT High Cube Container"
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#020A18]/90 via-[#020A18]/50 to-transparent px-6 pb-5 pt-14 font-mono text-[11px] text-white">
+                <span className="text-oval-sky">ISO 668 · 40&apos; HIGH CUBE</span>
+                <span>12.03 × 2.35 × 2.69 M · 76.3 M³</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#03132A] via-[#03132A]/75 via-36% to-transparent" />
+        </div>
+
+        {/* ================= ACT 04: ARCHITECTURAL WAREHOUSE CUTAWAY PEEL ================= */}
+        <div
+          ref={act4CurtainRef}
+          className="absolute inset-0 z-[4] overflow-hidden bg-white will-change-[clip-path]"
           style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
         >
           <div className="absolute inset-0 editorial-grid opacity-45" />
 
           <div
-            ref={act3ScaleRef}
+            ref={act4ScaleRef}
             className="absolute inset-0 flex items-center justify-end pr-6 will-change-transform lg:pr-14"
             style={{ transform: 'scale(0.98)' }}
           >
@@ -390,7 +415,7 @@ export const ScrollExperience: React.FC = () => {
               />
 
               <div
-                ref={act3CutawayLayerRef}
+                ref={act4CutawayLayerRef}
                 className="absolute inset-0 will-change-[clip-path]"
                 style={{ clipPath: 'inset(0% 100% 0% 0%)' }}
               >
@@ -402,7 +427,7 @@ export const ScrollExperience: React.FC = () => {
               </div>
 
               <div
-                ref={act3LaserRef}
+                ref={act4LaserRef}
                 className="pointer-events-none absolute inset-y-8 w-[2px] bg-gradient-to-b from-transparent via-oval-royal to-transparent shadow-[0_0_18px_#0057FF]"
                 style={{ left: '0%', opacity: 0 }}
               />
@@ -410,46 +435,6 @@ export const ScrollExperience: React.FC = () => {
           </div>
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white via-white/80 via-35% to-transparent" />
-        </div>
-
-        {/* ================= ACT 04: DOTTED 3D GLOBAL NETWORK GLOBE ================= */}
-        <div
-          ref={act4CurtainRef}
-          className="absolute inset-0 z-[4] overflow-hidden bg-[#020A18] will-change-[clip-path]"
-          style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
-        >
-          <div
-            className="pointer-events-none absolute right-[12%] top-1/2 h-[620px] w-[620px] -translate-y-1/2 rounded-full bg-oval-royal/20 blur-[120px]"
-            aria-hidden="true"
-          />
-
-          {/* Pre-mounted cleanly so Act 04 transition has ZERO CPU/WebGL freeze */}
-          {webglSupported && hasMounted && (
-            <div className="absolute inset-0">
-              <CanvasErrorBoundary scene="globe">
-                <Suspense fallback={<div className="h-full w-full bg-[#020A18]" />}>
-                  <Canvas
-                    dpr={dpr}
-                    frameloop={isVisible && actIndex === 3 ? 'always' : 'never'}
-                    camera={{ position: [-1.1, 0.2, 6.4], fov: 42 }}
-                    gl={{ antialias: true, alpha: true }}
-                  >
-                    <SceneLighting variant="globe" />
-                    <GlobalNetworkGlobe
-                      hubs={t.network.hubs}
-                      selectedHubId="west-africa"
-                      reducedMotion={reducedMotion}
-                      interactive={false}
-                      showLabels={false}
-                      radius={2.2}
-                    />
-                  </Canvas>
-                </Suspense>
-              </CanvasErrorBoundary>
-            </div>
-          )}
-
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020A18]/90 via-[#020A18]/45 to-transparent" />
         </div>
 
         {/* ================= PERSISTENT SWISS-GRID NARRATIVE & TELEMETRY HUD ================= */}
@@ -511,7 +496,7 @@ export const ScrollExperience: React.FC = () => {
               {activeAct.description}
             </p>
 
-            {actIndex === 2 && (
+            {actIndex === 3 && (
               <div className="mt-6 inline-flex items-center gap-3 border border-oval-royal/25 bg-oval-ice/80 px-4 py-2 font-mono text-[11px] font-semibold text-oval-royal uppercase">
                 <span>
                   {language === 'tr'
@@ -520,7 +505,7 @@ export const ScrollExperience: React.FC = () => {
                       ? 'COUPE ARCHITECTURALE'
                       : 'ARCHITECTURAL CUTAWAY'}
                 </span>
-                <span ref={act3PctRef}>0%</span>
+                <span ref={act4PctRef}>0%</span>
               </div>
             )}
           </div>

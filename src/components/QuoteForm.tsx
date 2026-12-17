@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Loader2, RotateCcw, Send } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ScrubbedTextReveal } from './ScrubbedTextReveal';
+import { QuoteMultimodalShowcase, MultimodalFocusMode } from './QuoteMultimodalShowcase';
 
 interface QuoteFormProps {
   preselectedService?: string;
@@ -28,7 +28,6 @@ const QUOTE_API_URL: string | undefined = import.meta.env.VITE_QUOTE_API_URL?.tr
 
 export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
   const { t, language } = useLanguage();
-  const reducedMotion = usePrefersReducedMotion();
 
   const defaultOrigin =
     language === 'tr' ? 'Türkiye' : language === 'fr' ? 'Turquie' : 'Turkey';
@@ -52,8 +51,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     'idle' | 'demo-preview' | 'live-success' | 'live-error'
   >('idle');
   const [hasBannerError, setHasBannerError] = useState(false);
-  const [containerVariant, setContainerVariant] = useState<'royal' | 'navy' | 'white'>('royal');
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [dioramaFocus, setDioramaFocus] = useState<MultimodalFocusMode>('all');
 
   useEffect(() => {
     setValues((prev) => {
@@ -75,6 +73,17 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
   useEffect(() => {
     if (preselectedService) {
       setValues((prev) => ({ ...prev, serviceType: preselectedService }));
+      const mapped: MultimodalFocusMode =
+        preselectedService === 'Air Freight'
+          ? 'air'
+          : preselectedService === 'Ocean Freight'
+            ? 'ocean'
+            : preselectedService === 'Container Services'
+              ? 'container'
+              : preselectedService === 'Warehousing'
+                ? 'warehousing'
+                : 'all';
+      setDioramaFocus(mapped);
     }
   }, [preselectedService]);
 
@@ -106,6 +115,19 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
 
   const handleChange = (field: keyof QuoteFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
+    if (field === 'serviceType') {
+      const mapped: MultimodalFocusMode =
+        value === 'Air Freight'
+          ? 'air'
+          : value === 'Ocean Freight'
+            ? 'ocean'
+            : value === 'Container Services'
+              ? 'container'
+              : value === 'Warehousing'
+                ? 'warehousing'
+                : 'all';
+      setDioramaFocus(mapped);
+    }
     if (errors[field]) {
       setErrors((prev) => {
         const copy = { ...prev };
@@ -159,21 +181,6 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     setHasBannerError(false);
   };
 
-  const handleContainerMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -ny * 6, ry: nx * 8 });
-  };
-
-  const containerFilterStyle =
-    containerVariant === 'navy'
-      ? 'brightness(0.72) contrast(1.18) saturate(1.1)'
-      : containerVariant === 'white'
-        ? 'grayscale(0.92) brightness(1.24) contrast(0.95)'
-        : 'none';
-
   const inputBase =
     'focus-ring mt-1.5 w-full border bg-white px-4 py-3 text-sm text-oval-navy placeholder:text-slate-400 transition-colors';
 
@@ -209,72 +216,11 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
               {t.quote.subtitle}
             </p>
 
-            {/* Studio Photorealistic 40ft ISO Container Interactive Showcase */}
-            <div className="mt-10 border border-oval-navy/12 bg-white shadow-[0_20px_55px_rgba(0,43,91,0.06)]">
-              <div
-                onMouseMove={handleContainerMove}
-                onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-                data-cursor="INSPECT"
-                className="relative h-72 w-full overflow-hidden bg-[#F1F6FC] sm:h-80"
-                style={{ perspective: '1000px' }}
-              >
-                <div
-                  className="h-full w-full transition-transform duration-500 ease-out"
-                  style={{
-                    transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1.04)`,
-                  }}
-                >
-                  <img
-                    src="/images/iso-container.jpg"
-                    alt={t.quote.containerCaption}
-                    className="h-full w-full object-cover transition-[filter] duration-500"
-                    style={{ filter: containerFilterStyle }}
-                    loading="lazy"
-                  />
-                </div>
-                <div className="pointer-events-none absolute left-4 top-4 border border-oval-navy/10 bg-white/85 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-oval-navy backdrop-blur-md">
-                  40FT HIGH CUBE · ISO
-                </div>
-              </div>
-
-              {/* Container Finish Selector + Spec Caption */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-oval-navy/10 px-5 py-4">
-                <div>
-                  <p className="font-mono text-[10px] font-semibold tracking-wider text-oval-royal uppercase">
-                    {t.quote.containerCaption}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-oval-muted">{t.quote.containerSpec}</p>
-                </div>
-
-                <div
-                  className="flex items-center gap-2"
-                  role="group"
-                  aria-label={t.quote.containerSwatches.groupLabel}
-                >
-                  {(
-                    [
-                      { id: 'royal', color: '#0057FF', label: t.quote.containerSwatches.royal },
-                      { id: 'navy', color: '#002B5B', label: t.quote.containerSwatches.navy },
-                      { id: 'white', color: '#F8FAFC', label: t.quote.containerSwatches.white },
-                    ] as const
-                  ).map((swatch) => (
-                    <button
-                      key={swatch.id}
-                      type="button"
-                      onClick={() => setContainerVariant(swatch.id)}
-                      aria-label={swatch.label}
-                      aria-pressed={containerVariant === swatch.id}
-                      className={`focus-ring h-6 w-6 rounded-full border transition-transform ${
-                        containerVariant === swatch.id
-                          ? 'scale-110 border-oval-royal ring-2 ring-oval-royal/30'
-                          : 'border-oval-navy/25'
-                      }`}
-                      style={{ backgroundColor: swatch.color }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
+            {/* Photorealistic 3D Multimodal Logistics Hub Interactive Showcase */}
+            <QuoteMultimodalShowcase
+              focusMode={dioramaFocus}
+              onSelectMode={setDioramaFocus}
+            />
 
             {!QUOTE_API_URL && (
               <div className="mt-6 flex items-start gap-3 border border-oval-royal/20 bg-oval-ice/70 p-4 text-xs leading-relaxed text-oval-navy">

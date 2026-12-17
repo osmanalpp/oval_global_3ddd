@@ -46,7 +46,7 @@ export const AircraftModel: React.FC<AircraftModelProps> = ({
         bevelSize: 0.05,
         bevelSegments: 2,
       });
-      geo.rotateX(-Math.PI / 2);
+      geo.rotateX(Math.PI / 2);
       return geo;
     };
 
@@ -65,7 +65,7 @@ export const AircraftModel: React.FC<AircraftModelProps> = ({
         bevelSize: 0.03,
         bevelSegments: 2,
       });
-      geo.rotateX(-Math.PI / 2);
+      geo.rotateX(Math.PI / 2);
       return geo;
     };
 
@@ -239,13 +239,13 @@ export const AircraftModel: React.FC<AircraftModelProps> = ({
         <meshStandardMaterial color="#F8FAFC" roughness={0.26} metalness={0.24} />
       </mesh>
 
-      {/* Swept Royal Blue Winglets */}
-      <mesh position={[-4.72, 0.45, -1.25]} rotation={[0.22, 0, 0.25]} castShadow>
-        <boxGeometry args={[0.07, 0.72, 0.46]} />
+      {/* Swept Royal Blue Winglets (flush with swept wingtips) */}
+      <mesh position={[-4.72, 0.34, -1.22]} rotation={[-0.22, 0, 0.22]} castShadow>
+        <boxGeometry args={[0.07, 0.66, 0.42]} />
         <meshStandardMaterial color="#0057FF" roughness={0.24} metalness={0.22} />
       </mesh>
-      <mesh position={[4.72, 0.45, -1.25]} rotation={[0.22, 0, -0.25]} castShadow>
-        <boxGeometry args={[0.07, 0.72, 0.46]} />
+      <mesh position={[4.72, 0.34, -1.22]} rotation={[-0.22, 0, -0.22]} castShadow>
+        <boxGeometry args={[0.07, 0.66, 0.42]} />
         <meshStandardMaterial color="#0057FF" roughness={0.24} metalness={0.22} />
       </mesh>
 

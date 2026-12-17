@@ -11,6 +11,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { CanvasErrorBoundary } from './CanvasErrorBoundary';
 import { ScrubbedTextReveal } from './ScrubbedTextReveal';
 import { AirApproachVisual } from './AirApproachVisual';
+import { ContainerEquipmentVisualizer } from './ContainerEquipmentVisualizer';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -106,15 +107,6 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
     t.services.containerSpecs.units.find((u) => u.id === selectedContainerId) ??
     t.services.containerSpecs.units[2];
 
-  const containerVisualStyle =
-    selectedContainerId === '20dc'
-      ? { transform: 'scale(0.94)', filter: 'none' }
-      : selectedContainerId === '40dc'
-        ? { transform: 'scale(1.02)', filter: 'brightness(0.86) contrast(1.1)' }
-        : selectedContainerId === 'special'
-          ? { transform: 'scale(1.04)', filter: 'saturate(0.7) brightness(1.08) contrast(1.05)' }
-          : { transform: 'scale(1.08)', filter: 'none' };
-
   const warehouseZones =
     language === 'tr'
       ? [
@@ -138,176 +130,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
           ];
 
   // =========================================================================
-  // DISTINCT FULL-BLEED DARK NAVY ENGINEERING BAND FOR 03 / CONTAINER SERVICES
-  // Visually separates Intermodal Container Equipment from bright Warehousing
-  // =========================================================================
-  if (id === 'container') {
-    return (
-      <div
-        ref={blockRef}
-        id="service-container"
-        className="relative -mx-6 my-8 overflow-hidden bg-[#03132A] px-6 py-24 text-white editorial-grid-dark sm:-mx-10 sm:px-10 lg:-mx-14 lg:px-14 lg:py-28"
-      >
-        <div
-          className="pointer-events-none absolute -right-32 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-oval-royal/25 blur-[130px]"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Dark Industrial Copy Column */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5"
-          >
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs font-bold tracking-wider text-oval-sky">
-                {code}
-              </span>
-              <span className="h-[1px] w-10 bg-white/20" />
-              <span className="font-mono text-[10px] font-medium tracking-[0.18em] text-blue-200/75 uppercase">
-                {category}
-              </span>
-            </div>
-
-            <h3 className="mt-5 font-display text-3xl font-bold leading-[1.14] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.85rem]">
-              {headline}
-            </h3>
-
-            <p className="mt-5 text-base leading-relaxed text-blue-100/75">{description}</p>
-
-            <ul className="mt-8 space-y-3 border-y border-white/12 py-6">
-              {features.map((feat) => (
-                <li key={feat} className="flex items-center gap-3 text-sm font-medium text-white">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-oval-royal/30 text-oval-sky">
-                    <Check className="h-3 w-3 stroke-[2.8]" />
-                  </span>
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8">
-              <button
-                type="button"
-                onClick={onLearnMore}
-                data-cursor="VIEW"
-                className="focus-ring-dark group inline-flex items-center gap-3 rounded-full bg-oval-royal px-7 py-3.5 text-xs font-semibold tracking-[0.14em] text-white uppercase shadow-[0_12px_30px_rgba(0,87,255,0.35)] transition-colors hover:bg-oval-sky hover:text-oval-navy"
-              >
-                <span>{learnMoreLabel}</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
-            </div>
-          </motion.div>
-
-          {/* Right: High-Contrast Dark ISO Equipment Specifier */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7"
-            style={{ perspective: '1200px' }}
-          >
-            <div
-              ref={stageTiltRef}
-              onMouseMove={handleStageMove}
-              onMouseLeave={handleStageLeave}
-              data-cursor="EXPLORE"
-              className="overflow-hidden border border-white/15 bg-[#061B3A] shadow-[0_28px_75px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out"
-            >
-              {/* ISO Container Studio Visual */}
-              <div className="relative h-64 w-full overflow-hidden bg-[#0A254D] sm:h-72 lg:h-80">
-                <img
-                  src="/images/iso-container.jpg"
-                  alt={activeContainerUnit.name}
-                  className="h-full w-full object-cover transition-all duration-500 ease-out"
-                  style={containerVisualStyle}
-                  loading="lazy"
-                />
-                <div className="pointer-events-none absolute left-5 top-5 flex items-center gap-2 border border-white/15 bg-[#020A18]/85 px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-wider text-white backdrop-blur-md">
-                  <Box className="h-3.5 w-3.5 text-oval-sky" />
-                  <span>{activeContainerUnit.name}</span>
-                </div>
-                <div className="pointer-events-none absolute right-5 top-5 bg-oval-royal px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-white shadow-lg">
-                  {activeContainerUnit.code}
-                </div>
-              </div>
-
-              {/* Dark Technical ISO Spec Console */}
-              <div className="border-t border-white/12 p-5 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-oval-sky uppercase">
-                    {t.services.containerSpecs.selectorLabel}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5" role="tablist">
-                    {t.services.containerSpecs.units.map((unit) => {
-                      const active = unit.id === selectedContainerId;
-                      return (
-                        <button
-                          key={unit.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setSelectedContainerId(unit.id)}
-                          className={`focus-ring-dark rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-bold transition-colors ${
-                            active
-                              ? 'border-oval-sky bg-oval-royal text-white shadow-[0_0_18px_rgba(0,87,255,0.45)]'
-                              : 'border-white/15 bg-white/[0.04] text-blue-100 hover:border-oval-sky/60 hover:text-white'
-                          }`}
-                        >
-                          {unit.code}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="mt-5 grid grid-cols-1 divide-y divide-white/10 border border-white/12 bg-[#020A18]/55 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                  <div className="p-3.5">
-                    <p className="font-mono text-[9px] font-semibold tracking-wider text-blue-200/65 uppercase">
-                      {t.services.containerSpecs.internalLabel}
-                    </p>
-                    <p className="mt-1 font-display text-sm font-bold text-white">
-                      {activeContainerUnit.internalDims}
-                    </p>
-                  </div>
-                  <div className="p-3.5">
-                    <p className="font-mono text-[9px] font-semibold tracking-wider text-blue-200/65 uppercase">
-                      {t.services.containerSpecs.volumeLabel}
-                    </p>
-                    <p className="mt-1 font-display text-sm font-bold text-oval-sky">
-                      {activeContainerUnit.volume}
-                    </p>
-                  </div>
-                  <div className="p-3.5">
-                    <p className="font-mono text-[9px] font-semibold tracking-wider text-blue-200/65 uppercase">
-                      {t.services.containerSpecs.payloadLabel}
-                    </p>
-                    <p className="mt-1 font-display text-sm font-bold text-white">
-                      {activeContainerUnit.maxPayload}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-xs leading-relaxed text-blue-100/85">
-                  {activeContainerUnit.useCase}
-                </p>
-                <p className="mt-2 font-mono text-[10px] text-blue-200/55">
-                  {t.services.containerSpecs.standardNote}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // BRIGHT ARCHITECTURAL WHITE EDITORIAL BLOCKS (AIR, OCEAN, WAREHOUSING)
+  // UNIFIED BRIGHT ARCHITECTURAL WHITE EDITORIAL BLOCKS (ALL 4 SERVICES)
   // =========================================================================
   return (
     <div
@@ -332,7 +155,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 'some' }}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         className={`lg:col-span-5 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}
       >
@@ -393,7 +216,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 'some' }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className={`relative lg:col-span-7 ${reversed ? 'lg:order-1' : 'lg:order-2'}`}
         style={{ perspective: '1200px' }}
@@ -404,7 +227,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
           onMouseLeave={handleStageLeave}
           data-cursor={id === 'warehousing' ? 'DRAG' : 'EXPLORE'}
           className={`group relative w-full overflow-hidden border border-oval-navy/12 bg-white shadow-[0_24px_65px_rgba(0,43,91,0.07)] transition-transform duration-300 ease-out ${
-            id === 'warehousing'
+            id === 'warehousing' || id === 'container'
               ? 'flex flex-col'
               : 'h-[360px] sm:h-[440px] lg:h-[510px]'
           }`}
@@ -447,6 +270,80 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
               )}
               <div className="pointer-events-none absolute right-5 top-5 z-10 border border-white/20 bg-[#04182B]/80 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-oval-sky backdrop-blur-md">
                 MARITIME CORRIDOR · FCL / LCL
+              </div>
+            </div>
+          )}
+
+          {/* 03 — CONTAINER SERVICES: INTERACTIVE MORPHING ISO CONTAINER VISUALIZER (WHITE THEME) */}
+          {id === 'container' && (
+            <div className="flex h-full flex-col justify-between bg-white">
+              <ContainerEquipmentVisualizer unitId={selectedContainerId} />
+
+              <div className="border-t border-oval-navy/10 bg-white p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Box className="h-4 w-4 text-oval-royal" />
+                    <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-oval-navy uppercase">
+                      {activeContainerUnit.name}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5" role="tablist">
+                    {t.services.containerSpecs.units.map((unit) => {
+                      const active = unit.id === selectedContainerId;
+                      return (
+                        <button
+                          key={unit.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setSelectedContainerId(unit.id)}
+                          className={`focus-ring rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-bold transition-colors ${
+                            active
+                              ? 'border-oval-royal bg-oval-royal text-white shadow-sm'
+                              : 'border-oval-navy/15 bg-white text-oval-navy hover:border-oval-royal/50 hover:text-oval-royal'
+                          }`}
+                        >
+                          {unit.code}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 divide-y divide-oval-navy/10 border border-oval-navy/10 bg-[#F8FBFF] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                  <div className="p-3 sm:p-3.5">
+                    <p className="font-mono text-[9px] font-semibold tracking-wider text-oval-muted uppercase">
+                      {t.services.containerSpecs.internalLabel}
+                    </p>
+                    <p className="mt-1 font-display text-xs font-bold text-oval-navy sm:text-sm">
+                      {activeContainerUnit.internalDims}
+                    </p>
+                  </div>
+                  <div className="p-3 sm:p-3.5">
+                    <p className="font-mono text-[9px] font-semibold tracking-wider text-oval-muted uppercase">
+                      {t.services.containerSpecs.volumeLabel}
+                    </p>
+                    <p className="mt-1 font-display text-xs font-bold text-oval-royal sm:text-sm">
+                      {activeContainerUnit.volume}
+                    </p>
+                  </div>
+                  <div className="p-3 sm:p-3.5">
+                    <p className="font-mono text-[9px] font-semibold tracking-wider text-oval-muted uppercase">
+                      {t.services.containerSpecs.payloadLabel}
+                    </p>
+                    <p className="mt-1 font-display text-xs font-bold text-oval-navy sm:text-sm">
+                      {activeContainerUnit.maxPayload}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-3.5 text-xs leading-relaxed text-oval-navy/85">
+                  {activeContainerUnit.useCase}
+                </p>
+                <p className="mt-1.5 font-mono text-[10px] text-oval-muted">
+                  {t.services.containerSpecs.standardNote}
+                </p>
               </div>
             </div>
           )}
@@ -517,7 +414,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
           )}
 
           {/* Bottom Caption Bar (Air & Ocean) */}
-          {id !== 'warehousing' && (
+          {id !== 'warehousing' && id !== 'container' && (
             <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between border border-oval-navy/10 bg-white/90 px-4 py-2.5 backdrop-blur-md">
               <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-oval-navy uppercase">
                 {interactiveHint}

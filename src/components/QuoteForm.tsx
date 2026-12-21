@@ -1,16 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
+  Clock,
   Loader2,
   Mail,
   MessageCircle,
   RotateCcw,
   Send,
+  ShieldCheck,
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ScrubbedTextReveal } from './ScrubbedTextReveal';
 import { QuoteMultimodalShowcase, MultimodalFocusMode } from './QuoteMultimodalShowcase';
+import {
+  buildPayloadFingerprint,
+  evaluateQuoteSecurity,
+  getRemainingCooldownSeconds,
+  recordQuoteSubmission,
+  sanitizeField,
+} from '../utils/quoteSecurity';
 
 const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/[^\d]/g, '') || '';
 
@@ -55,13 +64,33 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     additionalDetails: '',
   });
 
+  // Hidden honeypot trap (untouched by human users; catches auto-fill spam bots)
+  const [honeypot, setHoneypot] = useState('');
+  const formMountedAtRef = useRef<number>(Date.now());
+
   const [errors, setErrors] = useState<FormErrors>({});
+  const [securityError, setSecurityError] = useState<string | null>(null);
+  const [cooldownSeconds, setCooldownSeconds] = useState<number>(() =>
+    getRemainingCooldownSeconds()
+  );
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<
     'idle' | 'direct-dispatch' | 'live-success' | 'live-error'
   >('idle');
   const [hasBannerError, setHasBannerError] = useState(false);
   const [dioramaFocus, setDioramaFocus] = useState<MultimodalFocusMode>('all');
+
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      const remaining = getRemainingCooldownSeconds();
+      setCooldownSeconds(remaining);
+      if (remaining <= 0) {
+        setSecurityError(null);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownSeconds]);
 
   useEffect(() => {
     setValues((prev) => {
@@ -99,24 +128,23 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     }
   }, [preselectedService]);
 
+  /**
+   * Only Full Name and Email are required. Optional phone number is only
+   * format-validated when the user chooses to enter one.
+   */
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
-    if (!values.fullName.trim()) nextErrors.fullName = 'required';
-    if (!values.companyName.trim()) nextErrors.companyName = 'required';
+    if (!values.fullName.trim()) {
+      nextErrors.fullName = 'required';
+    }
     if (!values.email.trim()) {
       nextErrors.email = 'required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email.trim())) {
       nextErrors.email = 'invalidEmail';
     }
-    if (!values.phone.trim()) {
-      nextErrors.phone = 'required';
-    } else if (values.phone.replace(/[^\d]/g, '').length < 7) {
+    if (values.phone.trim() && values.phone.replace(/[^\d]/g, '').length < 7) {
       nextErrors.phone = 'invalidPhone';
     }
-    if (!values.origin.trim()) nextErrors.origin = 'required';
-    if (!values.destination.trim()) nextErrors.destination = 'required';
-    if (!values.cargoWeight.trim()) nextErrors.cargoWeight = 'required';
-    if (!values.cargoDimensions.trim()) nextErrors.cargoDimensions = 'required';
     return nextErrors;
   };
 
@@ -150,10 +178,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
       });
     }
     if (hasBannerError) setHasBannerError(false);
+    if (securityError) setSecurityError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSecurityError(null);
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -161,11 +192,50 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
       return;
     }
 
+    const sanitizedPayload: QuoteFormValues = {
+      fullName: sanitizeField(values.fullName, 100),
+      companyName: sanitizeField(values.companyName, 120),
+      email: sanitizeField(values.email, 150),
+      phone: sanitizeField(values.phone, 32),
+      serviceType: sanitizeField(values.serviceType, 60),
+      origin: sanitizeField(values.origin, 120),
+      destination: sanitizeField(values.destination, 120),
+      cargoWeight: sanitizeField(values.cargoWeight, 80),
+      cargoDimensions: sanitizeField(values.cargoDimensions, 80),
+      additionalDetails: sanitizeField(values.additionalDetails, 1200, true),
+    };
+
+    const fingerprint = buildPayloadFingerprint(sanitizedPayload);
+    const securityCheck = evaluateQuoteSecurity({
+      honeypotValue: honeypot,
+      mountedAtMs: formMountedAtRef.current,
+      email: sanitizedPayload.email,
+      payloadFingerprint: fingerprint,
+    });
+
+    if (!securityCheck.allowed) {
+      if (securityCheck.reason === 'cooldown') {
+        const secs = securityCheck.retryAfterSeconds ?? 60;
+        setCooldownSeconds(secs);
+        setSecurityError(t.quote.validation.cooldownError.replace('{seconds}', String(secs)));
+      } else if (securityCheck.reason === 'hourlyLimit') {
+        setSecurityError(t.quote.validation.hourlyLimitError);
+      } else if (securityCheck.reason === 'duplicate') {
+        setSecurityError(t.quote.validation.duplicateError);
+      } else {
+        setSecurityError(t.quote.validation.botError);
+      }
+      return;
+    }
+
+    setValues(sanitizedPayload);
     setSubmitting(true);
     setHasBannerError(false);
 
     if (!QUOTE_API_URL) {
-      await new Promise((r) => window.setTimeout(r, 320));
+      await new Promise((r) => window.setTimeout(r, 280));
+      recordQuoteSubmission(sanitizedPayload.email, fingerprint);
+      setCooldownSeconds(getRemainingCooldownSeconds());
       setSubmitting(false);
       setSubmitState('direct-dispatch');
       return;
@@ -175,12 +245,14 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
       const response = await fetch(QUOTE_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify(sanitizedPayload),
       });
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
+      recordQuoteSubmission(sanitizedPayload.email, fingerprint);
+      setCooldownSeconds(getRemainingCooldownSeconds());
       setSubmitState('live-success');
     } catch {
       setSubmitState('live-error');
@@ -193,6 +265,8 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     setSubmitState('idle');
     setErrors({});
     setHasBannerError(false);
+    setSecurityError(null);
+    setCooldownSeconds(getRemainingCooldownSeconds());
   };
 
   const localizedServiceType =
@@ -211,14 +285,16 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
   const formattedSummaryText = [
     `OVAL GLOBAL — ${t.quote.eyebrow}`,
     `${t.quote.fields.fullName}: ${values.fullName}`,
-    `${t.quote.fields.companyName}: ${values.companyName}`,
+    values.companyName.trim() ? `${t.quote.fields.companyName}: ${values.companyName}` : null,
     `${t.quote.fields.email}: ${values.email}`,
-    `${t.quote.fields.phone}: ${values.phone}`,
+    values.phone.trim() ? `${t.quote.fields.phone}: ${values.phone}` : null,
     `${t.quote.fields.serviceType}: ${localizedServiceType}`,
-    `${t.quote.fields.origin}: ${values.origin}`,
-    `${t.quote.fields.destination}: ${values.destination}`,
-    `${t.quote.fields.cargoWeight}: ${values.cargoWeight}`,
-    `${t.quote.fields.cargoDimensions}: ${values.cargoDimensions}`,
+    values.origin.trim() ? `${t.quote.fields.origin}: ${values.origin}` : null,
+    values.destination.trim() ? `${t.quote.fields.destination}: ${values.destination}` : null,
+    values.cargoWeight.trim() ? `${t.quote.fields.cargoWeight}: ${values.cargoWeight}` : null,
+    values.cargoDimensions.trim()
+      ? `${t.quote.fields.cargoDimensions}: ${values.cargoDimensions}`
+      : null,
     values.additionalDetails.trim()
       ? `${t.quote.fields.additionalDetails}: ${values.additionalDetails.trim()}`
       : null,
@@ -226,12 +302,17 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     .filter(Boolean)
     .join('\n');
 
+  const routeLine =
+    values.origin.trim() && values.destination.trim()
+      ? `${values.origin} → ${values.destination}`
+      : values.origin.trim() || values.destination.trim() || '';
+
   const whatsAppQuoteHref = WHATSAPP_NUMBER
     ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(formattedSummaryText)}`
     : `https://api.whatsapp.com/send?text=${encodeURIComponent(formattedSummaryText)}`;
 
   const emailQuoteHref = `mailto:${t.footer.emailValue}?subject=${encodeURIComponent(
-    `OVAL GLOBAL — ${localizedServiceType} (${values.origin} → ${values.destination})`
+    `OVAL GLOBAL — ${localizedServiceType}${routeLine ? ` (${routeLine})` : ''}`
   )}&body=${encodeURIComponent(formattedSummaryText)}`;
 
   const inputBase =
@@ -252,7 +333,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     >
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10 lg:px-14">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Column: Scrubbed Header + Photorealistic 3D Studio ISO Container */}
+          {/* Left Column: Scrubbed Header + Photorealistic 3D Multimodal Hub */}
           <div className="lg:col-span-5">
             <p className="font-mono text-xs font-semibold tracking-[0.22em] text-oval-royal uppercase">
               {t.quote.eyebrow}
@@ -305,36 +386,64 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                     </div>
                     <div>
                       <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
-                        {t.quote.fields.companyName}
+                        {t.quote.fields.email}
                       </dt>
-                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.companyName}</dd>
+                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.email}</dd>
                     </div>
+                    {values.companyName.trim() && (
+                      <div>
+                        <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                          {t.quote.fields.companyName}
+                        </dt>
+                        <dd className="mt-0.5 font-semibold text-oval-navy">
+                          {values.companyName}
+                        </dd>
+                      </div>
+                    )}
+                    {values.phone.trim() && (
+                      <div>
+                        <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                          {t.quote.fields.phone}
+                        </dt>
+                        <dd className="mt-0.5 font-semibold text-oval-navy">{values.phone}</dd>
+                      </div>
+                    )}
                     <div>
                       <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
                         {t.quote.fields.serviceType}
                       </dt>
-                      <dd className="mt-0.5 font-semibold text-oval-royal">{localizedServiceType}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
-                        {t.quote.fields.origin} → {t.quote.fields.destination}
-                      </dt>
-                      <dd className="mt-0.5 font-semibold text-oval-navy">
-                        {values.origin} → {values.destination}
+                      <dd className="mt-0.5 font-semibold text-oval-royal">
+                        {localizedServiceType}
                       </dd>
                     </div>
-                    <div>
-                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
-                        {t.quote.fields.cargoWeight}
-                      </dt>
-                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.cargoWeight}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
-                        {t.quote.fields.cargoDimensions}
-                      </dt>
-                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.cargoDimensions}</dd>
-                    </div>
+                    {routeLine && (
+                      <div>
+                        <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                          {t.quote.fields.origin} → {t.quote.fields.destination}
+                        </dt>
+                        <dd className="mt-0.5 font-semibold text-oval-navy">{routeLine}</dd>
+                      </div>
+                    )}
+                    {values.cargoWeight.trim() && (
+                      <div>
+                        <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                          {t.quote.fields.cargoWeight}
+                        </dt>
+                        <dd className="mt-0.5 font-semibold text-oval-navy">
+                          {values.cargoWeight}
+                        </dd>
+                      </div>
+                    )}
+                    {values.cargoDimensions.trim() && (
+                      <div>
+                        <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                          {t.quote.fields.cargoDimensions}
+                        </dt>
+                        <dd className="mt-0.5 font-semibold text-oval-navy">
+                          {values.cargoDimensions}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                 </div>
 
@@ -388,7 +497,30 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate className="relative space-y-6">
+                {/* Invisible Honeypot Anti-Bot Field */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <label htmlFor="quote-company-website">Website</label>
+                  <input
+                    id="quote-company-website"
+                    name="company_website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between border-b border-oval-navy/10 pb-3">
+                  <p className="font-mono text-[11px] font-medium text-oval-muted">
+                    {t.quote.validation.requiredNote}
+                  </p>
+                </div>
+
                 {submitState === 'live-error' && (
                   <div
                     role="alert"
@@ -399,6 +531,16 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                       <p className="font-semibold">{t.quote.responses.liveErrorTitle}</p>
                       <p className="mt-0.5 text-xs">{t.quote.responses.liveErrorMessage}</p>
                     </div>
+                  </div>
+                )}
+
+                {securityError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900"
+                  >
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                    <span>{securityError}</span>
                   </div>
                 )}
 
@@ -415,11 +557,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
                     <label htmlFor="quote-fullName" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.fullName} *
+                      {t.quote.fields.fullName} <span className="text-oval-royal">*</span>
                     </label>
                     <input
                       id="quote-fullName"
                       type="text"
+                      required
+                      maxLength={100}
                       autoComplete="name"
                       value={values.fullName}
                       onChange={(e) => handleChange('fullName', e.target.value)}
@@ -436,34 +580,14 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                   </div>
 
                   <div>
-                    <label htmlFor="quote-companyName" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.companyName} *
-                    </label>
-                    <input
-                      id="quote-companyName"
-                      type="text"
-                      autoComplete="organization"
-                      value={values.companyName}
-                      onChange={(e) => handleChange('companyName', e.target.value)}
-                      placeholder={t.quote.placeholders.companyName}
-                      aria-invalid={Boolean(errors.companyName)}
-                      aria-describedby={errors.companyName ? 'err-companyName' : undefined}
-                      className={getFieldClass('companyName')}
-                    />
-                    {getErrorText('companyName') && (
-                      <p id="err-companyName" className="mt-1 text-xs text-red-600">
-                        {getErrorText('companyName')}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
                     <label htmlFor="quote-email" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.email} *
+                      {t.quote.fields.email} <span className="text-oval-royal">*</span>
                     </label>
                     <input
                       id="quote-email"
                       type="email"
+                      required
+                      maxLength={150}
                       autoComplete="email"
                       value={values.email}
                       onChange={(e) => handleChange('email', e.target.value)}
@@ -480,12 +604,29 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                   </div>
 
                   <div>
+                    <label htmlFor="quote-companyName" className="block text-xs font-semibold text-oval-navy">
+                      {t.quote.fields.companyName}
+                    </label>
+                    <input
+                      id="quote-companyName"
+                      type="text"
+                      maxLength={120}
+                      autoComplete="organization"
+                      value={values.companyName}
+                      onChange={(e) => handleChange('companyName', e.target.value)}
+                      placeholder={t.quote.placeholders.companyName}
+                      className={getFieldClass('companyName')}
+                    />
+                  </div>
+
+                  <div>
                     <label htmlFor="quote-phone" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.phone} *
+                      {t.quote.fields.phone}
                     </label>
                     <input
                       id="quote-phone"
                       type="tel"
+                      maxLength={32}
                       autoComplete="tel"
                       value={values.phone}
                       onChange={(e) => handleChange('phone', e.target.value)}
@@ -504,7 +645,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
 
                 <div>
                   <label htmlFor="quote-serviceType" className="block text-xs font-semibold text-oval-navy">
-                    {t.quote.fields.serviceType} *
+                    {t.quote.fields.serviceType}
                   </label>
                   <select
                     id="quote-serviceType"
@@ -524,86 +665,62 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
                     <label htmlFor="quote-origin" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.origin} *
+                      {t.quote.fields.origin}
                     </label>
                     <input
                       id="quote-origin"
                       type="text"
+                      maxLength={120}
                       value={values.origin}
                       onChange={(e) => handleChange('origin', e.target.value)}
                       placeholder={t.quote.placeholders.origin}
-                      aria-invalid={Boolean(errors.origin)}
-                      aria-describedby={errors.origin ? 'err-origin' : undefined}
                       className={getFieldClass('origin')}
                     />
-                    {getErrorText('origin') && (
-                      <p id="err-origin" className="mt-1 text-xs text-red-600">
-                        {getErrorText('origin')}
-                      </p>
-                    )}
                   </div>
 
                   <div>
                     <label htmlFor="quote-destination" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.destination} *
+                      {t.quote.fields.destination}
                     </label>
                     <input
                       id="quote-destination"
                       type="text"
+                      maxLength={120}
                       value={values.destination}
                       onChange={(e) => handleChange('destination', e.target.value)}
                       placeholder={t.quote.placeholders.destination}
-                      aria-invalid={Boolean(errors.destination)}
-                      aria-describedby={errors.destination ? 'err-destination' : undefined}
                       className={getFieldClass('destination')}
                     />
-                    {getErrorText('destination') && (
-                      <p id="err-destination" className="mt-1 text-xs text-red-600">
-                        {getErrorText('destination')}
-                      </p>
-                    )}
                   </div>
 
                   <div>
                     <label htmlFor="quote-cargoWeight" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.cargoWeight} *
+                      {t.quote.fields.cargoWeight}
                     </label>
                     <input
                       id="quote-cargoWeight"
                       type="text"
+                      maxLength={80}
                       value={values.cargoWeight}
                       onChange={(e) => handleChange('cargoWeight', e.target.value)}
                       placeholder={t.quote.placeholders.cargoWeight}
-                      aria-invalid={Boolean(errors.cargoWeight)}
-                      aria-describedby={errors.cargoWeight ? 'err-cargoWeight' : undefined}
                       className={getFieldClass('cargoWeight')}
                     />
-                    {getErrorText('cargoWeight') && (
-                      <p id="err-cargoWeight" className="mt-1 text-xs text-red-600">
-                        {getErrorText('cargoWeight')}
-                      </p>
-                    )}
                   </div>
 
                   <div>
                     <label htmlFor="quote-cargoDimensions" className="block text-xs font-semibold text-oval-navy">
-                      {t.quote.fields.cargoDimensions} *
+                      {t.quote.fields.cargoDimensions}
                     </label>
                     <input
                       id="quote-cargoDimensions"
                       type="text"
+                      maxLength={80}
                       value={values.cargoDimensions}
                       onChange={(e) => handleChange('cargoDimensions', e.target.value)}
                       placeholder={t.quote.placeholders.cargoDimensions}
-                      aria-invalid={Boolean(errors.cargoDimensions)}
-                      aria-describedby={errors.cargoDimensions ? 'err-cargoDimensions' : undefined}
                       className={getFieldClass('cargoDimensions')}
                     />
-                    {getErrorText('cargoDimensions') && (
-                      <p id="err-cargoDimensions" className="mt-1 text-xs text-red-600">
-                        {getErrorText('cargoDimensions')}
-                      </p>
-                    )}
                   </div>
                 </div>
 
@@ -614,6 +731,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                   <textarea
                     id="quote-additionalDetails"
                     rows={4}
+                    maxLength={1200}
                     value={values.additionalDetails}
                     onChange={(e) => handleChange('additionalDetails', e.target.value)}
                     placeholder={t.quote.placeholders.additionalDetails}
@@ -621,16 +739,26 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                   />
                 </div>
 
-                <div className="pt-2">
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || cooldownSeconds > 0}
                     className="focus-ring inline-flex w-full items-center justify-center gap-3 rounded-full bg-oval-royal px-8 py-4 font-mono text-xs font-semibold tracking-[0.14em] text-white uppercase shadow-[0_12px_30px_rgba(0,87,255,0.22)] transition-colors hover:bg-oval-navy disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
                   >
                     {submitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
                         <span>{t.quote.submittingButton}</span>
+                      </>
+                    ) : cooldownSeconds > 0 ? (
+                      <>
+                        <Clock className="h-4 w-4" />
+                        <span>
+                          {t.quote.validation.waitSecondsButton.replace(
+                            '{seconds}',
+                            String(cooldownSeconds)
+                          )}
+                        </span>
                       </>
                     ) : (
                       <>
@@ -639,6 +767,11 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                       </>
                     )}
                   </button>
+
+                  <p className="inline-flex items-center gap-2 text-[11px] text-oval-muted">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-oval-royal" />
+                    <span>{t.quote.validation.securityBadge}</span>
+                  </p>
                 </div>
               </form>
             )}

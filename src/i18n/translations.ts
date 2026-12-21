@@ -203,6 +203,13 @@ export interface TranslationContent {
       invalidEmail: string;
       invalidPhone: string;
       fixErrors: string;
+      requiredNote: string;
+      cooldownError: string;
+      hourlyLimitError: string;
+      duplicateError: string;
+      botError: string;
+      securityBadge: string;
+      waitSecondsButton: string;
     };
     responses: {
       directTitle: string;
@@ -795,6 +802,17 @@ export const translations: Record<Language, TranslationContent> = {
         invalidEmail: 'Please enter a valid email address.',
         invalidPhone: 'Please enter a valid phone number.',
         fixErrors: 'Please review the highlighted fields before continuing.',
+        requiredNote: '* Required fields (Full Name & Email only)',
+        cooldownError:
+          'To prevent duplicate spam requests, please wait {seconds}s before submitting another quote.',
+        hourlyLimitError:
+          'You have reached the hourly quote submission limit (3 requests/hour). Please try again later or reach us via WhatsApp.',
+        duplicateError:
+          'An identical quote request was already prepared recently. Please adjust shipment details or use WhatsApp for follow-ups.',
+        botError:
+          'Automated submission detected. Please complete the form manually and try again.',
+        securityBadge: 'Protected against duplicate submissions & automated spam',
+        waitSecondsButton: 'Wait {seconds}s',
       },
       responses: {
         directTitle: 'Your Quote Request Is Ready',
@@ -1419,6 +1437,17 @@ export const translations: Record<Language, TranslationContent> = {
         invalidEmail: 'Lütfen geçerli bir e-posta adresi girin.',
         invalidPhone: 'Lütfen geçerli bir telefon numarası girin.',
         fixErrors: 'Devam etmeden önce vurgulanan alanları kontrol edin.',
+        requiredNote: '* Zorunlu alanlar (yalnızca Ad Soyad ve E-posta)',
+        cooldownError:
+          'Tekrarlı gönderimleri önlemek için yeni bir talep göndermeden önce lütfen {seconds} saniye bekleyin.',
+        hourlyLimitError:
+          'Saatlik teklif talep sınırına (saatte en fazla 3 talep) ulaştınız. Lütfen daha sonra tekrar deneyin veya WhatsApp üzerinden ulaşın.',
+        duplicateError:
+          'Aynı gönderi bilgileriyle yakın zamanda bir talep zaten oluşturuldu. Farklı bir talep için bilgileri güncelleyebilirsiniz.',
+        botError:
+          'Otomatik gönderim tespit edildi. Lütfen formu manuel olarak doldurup tekrar deneyin.',
+        securityBadge: 'Spam ve tekrarlı gönderim koruması aktiftir',
+        waitSecondsButton: '{seconds} sn bekleyin',
       },
       responses: {
         directTitle: 'Teklif Talebiniz Gönderime Hazır',
@@ -2043,6 +2072,17 @@ export const translations: Record<Language, TranslationContent> = {
         invalidEmail: 'Veuillez saisir une adresse e-mail valide.',
         invalidPhone: 'Veuillez saisir un numéro de téléphone valide.',
         fixErrors: 'Veuillez vérifier les champs en surbrillance avant de continuer.',
+        requiredNote: '* Champs obligatoires (Nom Complet et E-mail uniquement)',
+        cooldownError:
+          'Afin d’éviter les envois répétés, veuillez patienter {seconds} s avant une nouvelle demande.',
+        hourlyLimitError:
+          'Vous avez atteint la limite horaire (3 demandes par heure). Veuillez réessayer plus tard ou nous écrire via WhatsApp.',
+        duplicateError:
+          'Une demande identique vient déjà d’être créée. Veuillez modifier vos informations ou utiliser WhatsApp.',
+        botError:
+          'Soumission automatisée détectée. Veuillez remplir le formulaire manuellement et réessayer.',
+        securityBadge: 'Protection active contre le spam et les envois répétés',
+        waitSecondsButton: 'Patientez {seconds} s',
       },
       responses: {
         directTitle: 'Votre Demande de Devis Est Prête',

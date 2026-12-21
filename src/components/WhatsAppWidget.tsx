@@ -12,11 +12,12 @@ const WhatsAppGlyph: React.FC<{ className?: string }> = ({ className = 'h-5 w-5'
 );
 
 const SERVICE_ICON_ASSETS: Record<
-  'container' | 'air' | 'warehousing' | 'general',
+  'container' | 'air' | 'road' | 'warehousing' | 'general',
   { src: string; scaleClass: string }
 > = {
   container: { src: '/images/wa-icon-container.jpg', scaleClass: 'scale-[1.22]' },
   air: { src: '/images/wa-icon-air.jpg', scaleClass: 'scale-[1.18]' },
+  road: { src: '/images/wa-icon-road.jpg', scaleClass: 'scale-[1.18]' },
   warehousing: { src: '/images/wa-icon-warehouse.jpg', scaleClass: 'scale-[1.22]' },
   general: { src: '/images/wa-icon-support.jpg', scaleClass: 'scale-[1.12]' },
 };
@@ -25,9 +26,9 @@ const SERVICE_ICON_ASSETS: Record<
  * Photorealistic Cinema 4D / Octane miniature 3D studio icon matching the
  * OVAL GLOBAL visual identity.
  */
-const ServiceSelectIcon: React.FC<{ id: 'container' | 'air' | 'warehousing' | 'general' }> = ({
-  id,
-}) => {
+const ServiceSelectIcon: React.FC<{
+  id: 'container' | 'air' | 'road' | 'warehousing' | 'general';
+}> = ({ id }) => {
   const asset = SERVICE_ICON_ASSETS[id];
   return (
     <img

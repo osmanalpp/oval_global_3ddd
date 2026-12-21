@@ -27,6 +27,7 @@ export const Footer: React.FC = () => {
           'TÜRKİYE → AFRİKA LOJİSTİK KORİDORLARI',
           'ULUSLARARASI HAVA KARGO',
           'DENİZYOLU FCL & LCL',
+          'KARAYOLU FTL & LTL',
           'KONTEYNER HİZMETLERİ',
           'İHRACAT DEPOLAMA',
           'KUZEY · BATI · DOĞU · GÜNEY AFRİKA',
@@ -36,6 +37,7 @@ export const Footer: React.FC = () => {
             'CORRIDORS LOGISTIQUES TURQUIE → AFRIQUE',
             'FRET AÉRIEN INTERNATIONAL',
             'MARITIME FCL & LCL',
+            'TRANSPORT ROUTIER FTL & LTL',
             'SERVICES CONTENEURS ISO',
             'ENTREPOSAGE EXPORT',
             'AFRIQUE DU NORD · OUEST · EST · AUSTRALE',
@@ -44,6 +46,7 @@ export const Footer: React.FC = () => {
             'TURKEY → AFRICA TRADE CORRIDORS',
             'INTERNATIONAL AIR FREIGHT',
             'OCEAN FCL & LCL',
+            'ROAD FREIGHT FTL & LTL',
             'CONTAINER SERVICES',
             'EXPORT WAREHOUSING',
             'NORTH · WEST · EAST · SOUTHERN AFRICA',
@@ -208,6 +211,11 @@ export const Footer: React.FC = () => {
               <li>
                 <a href="#service-ocean" className="focus-ring-dark hover-sweep inline-block hover:text-white">
                   {t.quote.serviceOptions.ocean}
+                </a>
+              </li>
+              <li>
+                <a href="#service-road" className="focus-ring-dark hover-sweep inline-block hover:text-white">
+                  {t.quote.serviceOptions.road}
                 </a>
               </li>
               <li>

@@ -70,7 +70,7 @@ export interface TranslationContent {
     cutawayInterior: string;
     interactiveBadge: string;
     items: {
-      id: 'air' | 'ocean' | 'container' | 'warehousing';
+      id: 'air' | 'ocean' | 'road' | 'container' | 'warehousing';
       code: string;
       category: string;
       headline: string;
@@ -191,6 +191,7 @@ export interface TranslationContent {
     serviceOptions: {
       air: string;
       ocean: string;
+      road: string;
       container: string;
       warehousing: string;
       other: string;
@@ -252,7 +253,7 @@ export interface TranslationContent {
     subtitle: string;
     closeAria: string;
     items: {
-      id: 'container' | 'air' | 'warehousing' | 'general';
+      id: 'container' | 'air' | 'road' | 'warehousing' | 'general';
       label: string;
       prefill: string;
     }[];
@@ -262,9 +263,9 @@ export interface TranslationContent {
 export const translations: Record<Language, TranslationContent> = {
   en: {
     meta: {
-      title: 'OVAL GLOBAL — Africa-Focused International Air, Ocean, Container & Warehousing Logistics',
+      title: 'OVAL GLOBAL — Africa-Focused International Air, Ocean, Road, Container & Warehousing Logistics',
       description:
-        'Seamless international air freight, ocean container transportation, and intelligent warehousing with dedicated focus on African trade corridors and global markets.',
+        'Seamless international air freight, ocean freight, road transportation, ISO container logistics, and intelligent warehousing focused on African trade corridors and global markets.',
     },
     loading: {
       label: 'OVAL GLOBAL',
@@ -356,7 +357,7 @@ export const translations: Record<Language, TranslationContent> = {
       eyebrow: 'CORE CAPABILITIES',
       headline: 'Every Shipment. Every Destination.',
       subtitle:
-        'Three specialized operational disciplines engineered to work independently or as a unified multimodal supply chain.',
+        'Five specialized operational disciplines engineered to work independently or as a unified multimodal supply chain.',
       learnMore: 'Learn More',
       requestServiceQuote: 'Request a Quote for This Service',
       modalClose: 'Close service details',
@@ -415,8 +416,32 @@ export const translations: Record<Language, TranslationContent> = {
           interactiveHint: 'Live GLSL ocean wake with top-down container vessel',
         },
         {
+          id: 'road',
+          code: '03 / ROAD FREIGHT',
+          category: 'International & Intermodal Road Freight',
+          headline: 'Direct Overland Precision. Door to Port.',
+          description:
+            'Dependable Full Truckload (FTL), Less-Than-Truckload (LTL), and port-to-door inland trucking connecting Turkish production hubs seamlessly with maritime ports, air cargo terminals, and regional cross-border routes.',
+          features: [
+            'Full Truckload (FTL) & Less-Than-Truckload (LTL) freight',
+            'International road corridors & cross-border transit',
+            'Port, airport & export warehouse intermodal drayage',
+            'Temperature-controlled, express & project road transport',
+          ],
+          detailOverview:
+            'OVAL GLOBAL orchestrates reliable overland transportation from factory gates across Turkey directly to international borders, export ports, and air freight terminals—ensuring tight schedule adherence and seamless multimodal handoffs.',
+          detailWorkflow: [
+            'Cargo load optimization and FTL (13.6m) or LTL vehicle allocation',
+            'Scheduled factory pickup, export sealing, and transit documentation',
+            'GPS-monitored highway transit and border/port gate coordination',
+            'Synchronized delivery to destination warehouses, ports, or airports',
+          ],
+          quoteServiceValue: 'Road Freight',
+          interactiveHint: 'Select FTL, LTL, or intermodal road transport profile below',
+        },
+        {
           id: 'container',
-          code: '03 / CONTAINER SERVICES',
+          code: '04 / CONTAINER SERVICES',
           category: 'Container Logistics & Intermodal Equipment',
           headline: 'Every Container. Engineered for Your Cargo.',
           description:
@@ -440,7 +465,7 @@ export const translations: Record<Language, TranslationContent> = {
         },
         {
           id: 'warehousing',
-          code: '04 / WAREHOUSING',
+          code: '05 / WAREHOUSING',
           category: 'Warehousing & Storage Solutions',
           headline: 'More Than Storage.',
           description:
@@ -758,6 +783,7 @@ export const translations: Record<Language, TranslationContent> = {
       serviceOptions: {
         air: 'Air Freight',
         ocean: 'Ocean Freight',
+        road: 'Road Freight',
         container: 'Container Services',
         warehousing: 'Warehousing',
         other: 'Other Logistics Services',
@@ -842,6 +868,11 @@ export const translations: Record<Language, TranslationContent> = {
           prefill: 'Hello OVAL GLOBAL, I would like information regarding Air Freight from Turkey.',
         },
         {
+          id: 'road',
+          label: 'Road Freight',
+          prefill: 'Hello OVAL GLOBAL, I would like information regarding Road Freight (FTL / LTL) from Turkey.',
+        },
+        {
           id: 'warehousing',
           label: 'Warehousing & Contract Logistics',
           prefill: 'Hello OVAL GLOBAL, I would like information regarding Warehousing and Contract Logistics.',
@@ -856,9 +887,9 @@ export const translations: Record<Language, TranslationContent> = {
   },
   tr: {
     meta: {
-      title: 'OVAL GLOBAL — Afrika Odaklı Uluslararası Hava, Deniz, Konteyner ve Depolama Lojistiği',
+      title: 'OVAL GLOBAL — Afrika Odaklı Uluslararası Hava, Deniz, Karayolu, Konteyner ve Depolama Lojistiği',
       description:
-        'Afrika kıtası odaklı ticaret koridorlarında uluslararası hava kargo, denizyolu konteyner taşımacılığı ve akıllı depolama çözümleri.',
+        'Afrika kıtası odaklı ticaret koridorlarında uluslararası hava kargo, denizyolu, karayolu taşımacılığı, konteyner hizmetleri ve akıllı depolama çözümleri.',
     },
     loading: {
       label: 'OVAL GLOBAL',
@@ -950,7 +981,7 @@ export const translations: Record<Language, TranslationContent> = {
       eyebrow: 'TEMEL HİZMETLER',
       headline: 'Her Gönderi. Her Destinasyon.',
       subtitle:
-        'Bağımsız olarak veya bütünleşik bir multimodal tedarik zinciri halinde çalışmak üzere tasarlanmış üç uzman operasyon alanı.',
+        'Bağımsız olarak veya bütünleşik bir multimodal tedarik zinciri halinde çalışmak üzere tasarlanmış beş uzman operasyon alanı.',
       learnMore: 'Detaylı İncele',
       requestServiceQuote: 'Bu Hizmet İçin Teklif İste',
       modalClose: 'Hizmet detaylarını kapat',
@@ -1009,8 +1040,32 @@ export const translations: Record<Language, TranslationContent> = {
           interactiveHint: 'Canlı GLSL deniz dalgası ve kuşbakışı konteyner gemisi',
         },
         {
+          id: 'road',
+          code: '03 / KARAYOLU',
+          category: 'Uluslararası ve İntermodal Karayolu Taşımacılığı',
+          headline: 'Kapıdan Limana Kesintisiz Karayolu Gücü.',
+          description:
+            'Türkiye’deki üretim merkezlerini uluslararası sınır kapılarına, ihracat limanlarına ve hava kargo terminallerine güvenle bağlayan Komple (FTL), Parsiyel (LTL) ve intermodal karayolu taşımacılığı.',
+          features: [
+            'Komple TIR (FTL) ve Parsiyel / Grupaj (LTL) taşımacılık',
+            'Uluslararası karayolu hatları ve sınır geçiş koordinasyonu',
+            'Liman, havalimanı ve depo bağlantılı intermodal kara taşıması',
+            'Isı kontrollü (frigo), ekspres ve proje bazlı karayolu çözümleri',
+          ],
+          detailOverview:
+            'OVAL GLOBAL, fabrika çıkışından liman kapılarına ve uluslararası varış noktalarına kadar tüm karayolu süreçlerini zamanında teslimat, düzenli araç planlaması ve TİO yetkisi güvencesiyle yönetir.',
+          detailWorkflow: [
+            'Yük hacmine göre Komple 13.60 m TIR (FTL) veya Parsiyel (LTL) araç planlaması',
+            'Fabrika yüklemesi, ihracat mühürleme ve taşıma evrakı koordinasyonu',
+            'Güzergâh boyunca araç takibi, sınır ve liman kapısı ön bildirim süreçleri',
+            'Liman, havalimanı, depo veya alıcı kapısında zamanında teslimat',
+          ],
+          quoteServiceValue: 'Road Freight',
+          interactiveHint: 'Aşağıdan FTL, LTL veya intermodal karayolu profilini inceleyin',
+        },
+        {
           id: 'container',
-          code: '03 / KONTEYNER',
+          code: '04 / KONTEYNER',
           category: 'Konteyner Hizmetleri ve Ekipman Yönetimi',
           headline: 'Her Yük İçin Doğru Konteyner Mimarisi.',
           description:
@@ -1034,7 +1089,7 @@ export const translations: Record<Language, TranslationContent> = {
         },
         {
           id: 'warehousing',
-          code: '04 / DEPOLAMA',
+          code: '05 / DEPOLAMA',
           category: 'Depolama ve Stok Çözümleri',
           headline: 'Depolamadan Daha Fazlası.',
           description:
@@ -1352,6 +1407,7 @@ export const translations: Record<Language, TranslationContent> = {
       serviceOptions: {
         air: 'Hava Kargo',
         ocean: 'Denizyolu Taşımacılığı',
+        road: 'Karayolu Taşımacılığı',
         container: 'Konteyner Hizmetleri',
         warehousing: 'Depolama',
         other: 'Diğer Lojistik Hizmetleri',
@@ -1436,6 +1492,11 @@ export const translations: Record<Language, TranslationContent> = {
           prefill: 'Merhaba OVAL GLOBAL, Türkiye çıkışlı Hava Kargo hizmeti hakkında bilgi almak istiyorum.',
         },
         {
+          id: 'road',
+          label: 'Karayolu Taşımacılığı',
+          prefill: 'Merhaba OVAL GLOBAL, Karayolu Taşımacılığı (FTL / LTL) hizmeti hakkında bilgi almak istiyorum.',
+        },
+        {
           id: 'warehousing',
           label: 'Depolama ve Kontrat Lojistiği',
           prefill: 'Merhaba OVAL GLOBAL, Depolama ve Kontrat Lojistiği hakkında bilgi almak istiyorum.',
@@ -1450,9 +1511,9 @@ export const translations: Record<Language, TranslationContent> = {
   },
   fr: {
     meta: {
-      title: 'OVAL GLOBAL — Logistique Internationale Turquie → Afrique | Fret Aérien, Maritime & Entreposage',
+      title: 'OVAL GLOBAL — Logistique Internationale Turquie → Afrique | Fret Aérien, Maritime, Routier & Entreposage',
       description:
-        'Solutions fluides de fret aérien, transport maritime de conteneurs et entreposage au départ de la Turquie vers l’Afrique et le monde entier.',
+        'Solutions fluides de fret aérien, maritime, transport routier, conteneurs et entreposage au départ de la Turquie vers l’Afrique et le monde entier.',
     },
     loading: {
       label: 'OVAL GLOBAL',
@@ -1544,7 +1605,7 @@ export const translations: Record<Language, TranslationContent> = {
       eyebrow: 'EXPERTISES CLÉS',
       headline: 'Chaque Expédition. Chaque Destination.',
       subtitle:
-        'Quatre disciplines opérationnelles spécialisées conçues pour fonctionner ensemble ou de manière autonome dans une chaîne logistique unifiée.',
+        'Cinq disciplines opérationnelles spécialisées conçues pour fonctionner ensemble ou de manière autonome dans une chaîne logistique unifiée.',
       learnMore: 'En savoir plus',
       requestServiceQuote: 'Demander un devis pour ce service',
       modalClose: 'Fermer les détails du service',
@@ -1603,8 +1664,32 @@ export const translations: Record<Language, TranslationContent> = {
           interactiveHint: 'Vue aérienne maritime avec porte-conteneurs et reflets WebGL',
         },
         {
+          id: 'road',
+          code: '03 / TRANSPORT ROUTIER',
+          category: 'Transport Routier International & Intermodal',
+          headline: 'Précision Routière. De l’Usine au Port.',
+          description:
+            'Transport routier fiable en camion complet (FTL), groupage (LTL) et traction portuaire reliant les bassins industriels turcs aux ports maritimes, aéroports cargo et corridors transfrontaliers.',
+          features: [
+            'Camion Complet (FTL 13,60 m) et Groupage Partiel (LTL)',
+            'Liaisons routières internationales et coordination frontalière',
+            'Pré-acheminement intermodal vers ports, aéroports et entrepôts',
+            'Transport routier frigorifique, express et fret projet',
+          ],
+          detailOverview:
+            'OVAL GLOBAL orchestre des liaisons routières ponctuelles depuis les sites de production en Turquie jusqu’aux ports export, terminaux aériens et destinations régionales sous licence officielle TİO.',
+          detailWorkflow: [
+            'Optimisation du chargement et affectation de véhicule FTL ou LTL',
+            'Enlèvement usine planifié, plombage export et documentation CMR',
+            'Suivi routier continu et coordination des passages portuaires ou frontaliers',
+            'Livraison synchronisée au port, à l’aéroport, en entrepôt ou chez le destinataire',
+          ],
+          quoteServiceValue: 'Road Freight',
+          interactiveHint: 'Sélectionnez un profil routier FTL, LTL ou intermodal ci-dessous',
+        },
+        {
           id: 'container',
-          code: '03 / CONTENEURS',
+          code: '04 / CONTENEURS',
           category: 'Services Conteneurs & Équipements ISO',
           headline: 'Chaque Conteneur. Pensé Pour Votre Cargaison.',
           description:
@@ -1628,7 +1713,7 @@ export const translations: Record<Language, TranslationContent> = {
         },
         {
           id: 'warehousing',
-          code: '04 / ENTREPOSAGE',
+          code: '05 / ENTREPOSAGE',
           category: 'Entreposage & Logistique Contractuelle',
           headline: 'Bien Plus Que du Stockage.',
           description:
@@ -1946,6 +2031,7 @@ export const translations: Record<Language, TranslationContent> = {
       serviceOptions: {
         air: 'Fret Aérien',
         ocean: 'Fret Maritime',
+        road: 'Transport Routier',
         container: 'Services Conteneurs',
         warehousing: 'Entreposage',
         other: 'Autres Services Logistiques',
@@ -2028,6 +2114,11 @@ export const translations: Record<Language, TranslationContent> = {
           id: 'air',
           label: 'Fret Aérien',
           prefill: 'Bonjour OVAL GLOBAL, je souhaite des informations sur le Fret Aérien au départ de la Turquie.',
+        },
+        {
+          id: 'road',
+          label: 'Transport Routier',
+          prefill: 'Bonjour OVAL GLOBAL, je souhaite des informations sur le Transport Routier (FTL / LTL) au départ de la Turquie.',
         },
         {
           id: 'warehousing',

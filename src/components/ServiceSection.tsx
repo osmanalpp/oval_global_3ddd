@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Check, Layers, Eye, MoveHorizontal, Box, Warehouse, X } from 'lucide-react';
+import { ArrowRight, Check, Layers, Eye, MoveHorizontal, Box, Truck, Warehouse, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useWebGLSupport } from '../hooks/useWebGLSupport';
 import { useDeviceTier } from '../hooks/useDeviceTier';
@@ -23,7 +23,7 @@ interface ServiceSectionProps {
   onSelectServiceForQuote: (serviceName: string) => void;
 }
 
-type ServiceId = 'air' | 'ocean' | 'container' | 'warehousing';
+type ServiceId = 'air' | 'ocean' | 'road' | 'container' | 'warehousing';
 
 interface SingleServiceBlockProps {
   id: ServiceId;
@@ -59,6 +59,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
   const { isVisible, hasMounted } = useInViewRender(blockRef, '300px 0px');
 
   const [cutawayPct, setCutawayPct] = useState(76);
+  const [selectedRoadMode, setSelectedRoadMode] = useState<'ftl' | 'ltl' | 'intermodal'>('ftl');
   const [selectedContainerId, setSelectedContainerId] = useState<
     '20dc' | '40dc' | '40hc' | 'special'
   >('40hc');
@@ -106,6 +107,81 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
   const activeContainerUnit =
     t.services.containerSpecs.units.find((u) => u.id === selectedContainerId) ??
     t.services.containerSpecs.units[2];
+
+  const roadModes =
+    language === 'tr'
+      ? [
+          {
+            id: 'ftl' as const,
+            code: 'FTL',
+            title: 'Komple TIR',
+            spec: '13.60 m · 33 Euro Palet · ~24 t',
+            note: 'Fabrika kapısından doğrudan tam araç ihracat ve uluslararası karayolu taşımacılığı.',
+          },
+          {
+            id: 'ltl' as const,
+            code: 'LTL',
+            title: 'Parsiyel / Grupaj',
+            spec: 'Esnek Palet · Planlı Çıkış',
+            note: 'Kısmi ticari yükler için konsolide araç paylaşımı ve maliyet avantajlı sevk akışı.',
+          },
+          {
+            id: 'intermodal' as const,
+            code: 'PORT',
+            title: 'Liman & İntermodal',
+            spec: 'Liman · Havalimanı · Depo',
+            note: 'Türkiye ihracat limanları, hava kargo terminalleri ve depolar arası senkron kara bağlantısı.',
+          },
+        ]
+      : language === 'fr'
+        ? [
+            {
+              id: 'ftl' as const,
+              code: 'FTL',
+              title: 'Camion Complet',
+              spec: '13,60 m · 33 Palettes · ~24 t',
+              note: 'Transport routier dédié en semi-remorque complète directement depuis votre site.',
+            },
+            {
+              id: 'ltl' as const,
+              code: 'LTL',
+              title: 'Groupage Partiel',
+              spec: 'Palettes Flexibles · Départs Réguliers',
+              note: 'Consolidation optimisée pour expéditions partielles avec suivi transparent.',
+            },
+            {
+              id: 'intermodal' as const,
+              code: 'PORT',
+              title: 'Intermodal & Portuaire',
+              spec: 'Port · Aéroport · Entrepôt',
+              note: 'Liaison terrestre fluide entre usines turques, ports maritimes et terminaux aériens.',
+            },
+          ]
+        : [
+            {
+              id: 'ftl' as const,
+              code: 'FTL',
+              title: 'Full Truckload',
+              spec: '13.60 m · 33 Euro Pallets · ~24 t',
+              note: 'Dedicated full semi-trailer overland transport directly from factory gate to border or port.',
+            },
+            {
+              id: 'ltl' as const,
+              code: 'LTL',
+              title: 'Part-Load / Groupage',
+              spec: 'Flexible Pallets · Scheduled Departures',
+              note: 'Cost-efficient consolidated trucking for partial commercial shipments with predictable schedules.',
+            },
+            {
+              id: 'intermodal' as const,
+              code: 'PORT',
+              title: 'Port & Intermodal Link',
+              spec: 'Port · Airport · Warehouse',
+              note: 'Synchronized overland drayage linking Turkish factories with seaports, airports, and export hubs.',
+            },
+          ];
+
+  const activeRoadMode = roadModes.find((m) => m.id === selectedRoadMode) ?? roadModes[0];
 
   const warehouseZones =
     language === 'tr'
@@ -227,7 +303,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
           onMouseLeave={handleStageLeave}
           data-cursor={id === 'warehousing' ? 'DRAG' : 'EXPLORE'}
           className={`group relative w-full overflow-hidden border border-oval-navy/12 bg-white shadow-[0_24px_65px_rgba(0,43,91,0.07)] transition-transform duration-300 ease-out ${
-            id === 'warehousing' || id === 'container'
+            id === 'warehousing' || id === 'container' || id === 'road'
               ? 'flex flex-col'
               : 'h-[360px] sm:h-[440px] lg:h-[510px]'
           }`}
@@ -270,6 +346,87 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
               )}
               <div className="pointer-events-none absolute right-5 top-5 z-10 border border-white/20 bg-[#04182B]/80 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-oval-sky backdrop-blur-md">
                 MARITIME CORRIDOR · FCL / LCL
+              </div>
+            </div>
+          )}
+
+          {/* 03 — ROAD FREIGHT: PHOTOREALISTIC 3D HIGHWAY FREIGHT + INTERACTIVE FTL / LTL / PORT STRIP */}
+          {id === 'road' && (
+            <div className="flex h-full flex-col justify-between bg-white">
+              <div className="relative h-[300px] w-full overflow-hidden bg-[#EFF5FC] sm:h-[360px] lg:h-[390px]">
+                <img
+                  src="/images/road-freight.jpg"
+                  alt={category}
+                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  loading="lazy"
+                />
+                <div className="pointer-events-none absolute left-5 top-5 z-10 flex items-center gap-2 border border-oval-navy/12 bg-white/95 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-oval-navy shadow-sm backdrop-blur-md">
+                  <Truck className="h-3.5 w-3.5 text-oval-royal" />
+                  <span>OVERLAND CORRIDOR · FTL / LTL</span>
+                </div>
+                <div className="pointer-events-none absolute right-5 top-5 z-10 border border-oval-royal/20 bg-oval-ice/95 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-oval-royal backdrop-blur-md">
+                  {activeRoadMode.spec}
+                </div>
+              </div>
+
+              <div className="border-t border-oval-navy/10 bg-white p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Truck className="h-4 w-4 text-oval-royal" />
+                    <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-oval-navy uppercase">
+                      {activeRoadMode.title}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5" role="tablist">
+                    {roadModes.map((mode) => {
+                      const active = mode.id === selectedRoadMode;
+                      return (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setSelectedRoadMode(mode.id)}
+                          className={`focus-ring rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-bold transition-colors ${
+                            active
+                              ? 'border-oval-royal bg-oval-royal text-white shadow-sm'
+                              : 'border-oval-navy/15 bg-white text-oval-navy hover:border-oval-royal/50 hover:text-oval-royal'
+                          }`}
+                        >
+                          {mode.code}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 divide-y divide-oval-navy/10 border border-oval-navy/10 bg-[#F8FBFF] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                  {roadModes.map((mode) => {
+                    const active = mode.id === selectedRoadMode;
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => setSelectedRoadMode(mode.id)}
+                        className={`p-3 text-left transition-colors sm:p-3.5 ${
+                          active ? 'bg-oval-ice/75' : 'hover:bg-white'
+                        }`}
+                      >
+                        <p className="font-mono text-[9px] font-bold tracking-wider text-oval-royal uppercase">
+                          {mode.code}
+                        </p>
+                        <p className="mt-1 font-display text-xs font-bold text-oval-navy sm:text-sm">
+                          {mode.title}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-3.5 text-xs leading-relaxed text-oval-navy/85">
+                  {activeRoadMode.note}
+                </p>
               </div>
             </div>
           )}
@@ -414,7 +571,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
           )}
 
           {/* Bottom Caption Bar (Air & Ocean) */}
-          {id !== 'warehousing' && id !== 'container' && (
+          {id !== 'warehousing' && id !== 'container' && id !== 'road' && (
             <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between border border-oval-navy/10 bg-white/90 px-4 py-2.5 backdrop-blur-md">
               <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-oval-navy uppercase">
                 {interactiveHint}

@@ -88,11 +88,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
           ? 'air'
           : preselectedService === 'Ocean Freight'
             ? 'ocean'
-            : preselectedService === 'Container Services'
-              ? 'container'
-              : preselectedService === 'Warehousing'
-                ? 'warehousing'
-                : 'all';
+            : preselectedService === 'Road Freight'
+              ? 'road'
+              : preselectedService === 'Container Services'
+                ? 'container'
+                : preselectedService === 'Warehousing'
+                  ? 'warehousing'
+                  : 'all';
       setDioramaFocus(mapped);
     }
   }, [preselectedService]);
@@ -131,11 +133,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
           ? 'air'
           : value === 'Ocean Freight'
             ? 'ocean'
-            : value === 'Container Services'
-              ? 'container'
-              : value === 'Warehousing'
-                ? 'warehousing'
-                : 'all';
+            : value === 'Road Freight'
+              ? 'road'
+              : value === 'Container Services'
+                ? 'container'
+                : value === 'Warehousing'
+                  ? 'warehousing'
+                  : 'all';
       setDioramaFocus(mapped);
     }
     if (errors[field]) {
@@ -196,11 +200,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
       ? t.quote.serviceOptions.air
       : values.serviceType === 'Ocean Freight'
         ? t.quote.serviceOptions.ocean
-        : values.serviceType === 'Container Services'
-          ? t.quote.serviceOptions.container
-          : values.serviceType === 'Warehousing'
-            ? t.quote.serviceOptions.warehousing
-            : t.quote.serviceOptions.other;
+        : values.serviceType === 'Road Freight'
+          ? t.quote.serviceOptions.road
+          : values.serviceType === 'Container Services'
+            ? t.quote.serviceOptions.container
+            : values.serviceType === 'Warehousing'
+              ? t.quote.serviceOptions.warehousing
+              : t.quote.serviceOptions.other;
 
   const formattedSummaryText = [
     `OVAL GLOBAL — ${t.quote.eyebrow}`,
@@ -508,6 +514,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                   >
                     <option value="Air Freight">{t.quote.serviceOptions.air}</option>
                     <option value="Ocean Freight">{t.quote.serviceOptions.ocean}</option>
+                    <option value="Road Freight">{t.quote.serviceOptions.road}</option>
                     <option value="Container Services">{t.quote.serviceOptions.container}</option>
                     <option value="Warehousing">{t.quote.serviceOptions.warehousing}</option>
                     <option value="Other Logistics Services">{t.quote.serviceOptions.other}</option>

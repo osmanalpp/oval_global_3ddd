@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plane, Ship, Box, Warehouse, Layers } from 'lucide-react';
+import { Plane, Ship, Truck, Box, Warehouse, Layers } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
-export type MultimodalFocusMode = 'all' | 'air' | 'ocean' | 'container' | 'warehousing';
+export type MultimodalFocusMode = 'all' | 'air' | 'ocean' | 'road' | 'container' | 'warehousing';
 
 interface QuoteMultimodalShowcaseProps {
   focusMode: MultimodalFocusMode;
@@ -18,6 +18,7 @@ const CAMERA_CAMERA_STYLES: Record<
   all: { scale: 1.02, origin: '50% 50%' },
   air: { scale: 1.88, origin: '72% 22%' },
   ocean: { scale: 1.85, origin: '33% 71%' },
+  road: { scale: 1.9, origin: '47% 46%' },
   container: { scale: 1.92, origin: '58% 57%' },
   warehousing: { scale: 1.95, origin: '34% 35%' },
 };
@@ -40,18 +41,20 @@ export const QuoteMultimodalShowcase: React.FC<QuoteMultimodalShowcaseProps> = (
     language === 'tr'
       ? {
           badge: '3B MULTİMODAL LOJİSTİK ÜSSÜ',
-          sub: 'Uçak · Gemi · Konteyner Terminali · Depo — Yakınlaştırmak için bölge seçin',
+          sub: 'Uçak · Gemi · Karayolu · Konteyner · Depo — Yakınlaştırmak için bölge seçin',
           modes: [
             { id: 'all' as const, label: 'Tümü', icon: Layers },
             { id: 'air' as const, label: 'Hava', icon: Plane },
             { id: 'ocean' as const, label: 'Deniz', icon: Ship },
+            { id: 'road' as const, label: 'Karayolu', icon: Truck },
             { id: 'container' as const, label: 'Konteyner', icon: Box },
             { id: 'warehousing' as const, label: 'Depo', icon: Warehouse },
           ],
           zoneCaptions: {
-            all: 'Hava · Deniz · Konteyner · Depolama Tek Üste',
+            all: 'Hava · Deniz · Karayolu · Konteyner · Depolama Tek Üste',
             air: 'Hava Kargo Pisti & Kargo Uçağı Operasyonu',
             ocean: 'Konteyner Gemisi & Derin Su Liman Hattı',
+            road: 'FTL / LTL Karayolu Bağlantısı & Liman Aktarma Koridoru',
             container: 'STS/RTG Vinçler & ISO Konteyner Sahası',
             warehousing: 'Modern İhracat Deposu & Yükleme Rampaları',
           },
@@ -59,36 +62,40 @@ export const QuoteMultimodalShowcase: React.FC<QuoteMultimodalShowcaseProps> = (
       : language === 'fr'
         ? {
             badge: 'HUB LOGISTIQUE MULTIMODAL 3D',
-            sub: 'Avion · Navire · Terminal Conteneurs · Entrepôt — Cliquez pour zoomer',
+            sub: 'Avion · Navire · Routier · Conteneurs · Entrepôt — Cliquez pour zoomer',
             modes: [
               { id: 'all' as const, label: 'Tout', icon: Layers },
               { id: 'air' as const, label: 'Aérien', icon: Plane },
               { id: 'ocean' as const, label: 'Maritime', icon: Ship },
+              { id: 'road' as const, label: 'Routier', icon: Truck },
               { id: 'container' as const, label: 'Conteneur', icon: Box },
               { id: 'warehousing' as const, label: 'Entrepôt', icon: Warehouse },
             ],
             zoneCaptions: {
-              all: 'Aérien · Maritime · Conteneurs · Entreposage Intégrés',
+              all: 'Aérien · Maritime · Routier · Conteneurs · Entreposage Intégrés',
               air: 'Piste Fret Aérien & Avion-Cargo',
               ocean: 'Porte-Conteneurs & Voie Maritime',
+              road: 'Liaison Routière FTL / LTL & Traction Portuaire',
               container: 'Portiques STS/RTG & Parc à Conteneurs ISO',
               warehousing: 'Entrepôt Export Moderne & Quais de Chargement',
             },
           }
         : {
             badge: '3D MULTIMODAL LOGISTICS HUB',
-            sub: 'Aircraft · Vessel · Container Terminal · Warehouse — Select a zone to focus',
+            sub: 'Aircraft · Vessel · Road · Container Terminal · Warehouse — Select a zone to focus',
             modes: [
               { id: 'all' as const, label: 'All', icon: Layers },
               { id: 'air' as const, label: 'Air', icon: Plane },
               { id: 'ocean' as const, label: 'Ocean', icon: Ship },
+              { id: 'road' as const, label: 'Road', icon: Truck },
               { id: 'container' as const, label: 'Container', icon: Box },
               { id: 'warehousing' as const, label: 'Warehouse', icon: Warehouse },
             ],
             zoneCaptions: {
-              all: 'Air · Ocean · Containers · Warehousing Unified',
+              all: 'Air · Ocean · Road · Containers · Warehousing Unified',
               air: 'Air Cargo Runway & Freighter Operations',
               ocean: 'Container Vessel & Deep-Water Quay',
+              road: 'FTL / LTL Road Freight & Port-to-Door Transfer Corridor',
               container: 'STS/RTG Cranes & ISO Container Yard',
               warehousing: 'Modern Export Warehouse & Loading Docks',
             },
@@ -102,8 +109,9 @@ export const QuoteMultimodalShowcase: React.FC<QuoteMultimodalShowcaseProps> = (
   }[] = [
     { id: 'air', x: '72%', y: '23%', label: labels.modes[1].label },
     { id: 'ocean', x: '34%', y: '70%', label: labels.modes[2].label },
-    { id: 'container', x: '59%', y: '57%', label: labels.modes[3].label },
-    { id: 'warehousing', x: '35%', y: '35%', label: labels.modes[4].label },
+    { id: 'road', x: '47%', y: '46%', label: labels.modes[3].label },
+    { id: 'container', x: '59%', y: '57%', label: labels.modes[4].label },
+    { id: 'warehousing', x: '35%', y: '35%', label: labels.modes[5].label },
   ];
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

@@ -102,7 +102,6 @@ export interface TranslationContent {
     eyebrow: string;
     headline: string;
     description: string;
-    illustrativeNotice: string;
     interactionHint: string;
     selectHubPrompt: string;
     corridorFilterAll: string;
@@ -110,7 +109,7 @@ export interface TranslationContent {
     corridorFilterOcean: string;
     corridorLabel: string;
     modesLabel: string;
-    illustrativeBadge: string;
+    corridorBadge: string;
     hubs: IllustrativeHub[];
   };
   about: {
@@ -166,8 +165,6 @@ export interface TranslationContent {
     eyebrow: string;
     headline: string;
     subtitle: string;
-    demoBannerTitle: string;
-    demoBannerDesc: string;
     fields: {
       fullName: string;
       companyName: string;
@@ -200,7 +197,6 @@ export interface TranslationContent {
     };
     submitButton: string;
     submittingButton: string;
-    demoSubmitButton: string;
     validation: {
       required: string;
       invalidEmail: string;
@@ -208,9 +204,11 @@ export interface TranslationContent {
       fixErrors: string;
     };
     responses: {
-      demoTitle: string;
-      demoMessage: string;
-      demoPayloadLabel: string;
+      directTitle: string;
+      directMessage: string;
+      directSummaryLabel: string;
+      sendWhatsAppButton: string;
+      sendEmailButton: string;
       resetButton: string;
       liveSuccessTitle: string;
       liveSuccessMessage: string;
@@ -232,12 +230,11 @@ export interface TranslationContent {
     servicesTitle: string;
     contactTitle: string;
     followTitle: string;
-    contactNote: string;
     addressLabel: string;
     addressValue: string;
     openInMaps: string;
     emailValue: string;
-    phoneValue: string;
+    whatsappDirectLabel: string;
     privacyPolicy: string;
     termsConditions: string;
     copyright: string;
@@ -517,16 +514,14 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'Departing Turkey. Reaching Every Corner of Africa.',
       description:
         'Explore how our Turkey-origin international air freight and ocean container corridors connect Turkish export gateways with North, West, East, and Southern Africa.',
-      illustrativeNotice:
-        'Illustrative Network Visualization — Displayed regional nodes and routes represent example Turkey-to-Africa trade corridors and are not a directory of company-owned overseas offices.',
       interactionHint: 'Drag to rotate globe · Click Turkey or any African corridor node to inspect details',
-      selectHubPrompt: 'Select Turkey (origin) or an illustrative African destination corridor below.',
+      selectHubPrompt: 'Select Turkey (origin) or an African destination corridor below.',
       corridorFilterAll: 'All Corridors',
       corridorFilterAir: 'Air Routes',
       corridorFilterOcean: 'Ocean Lanes',
       corridorLabel: 'Corridor Profile',
-      modesLabel: 'Illustrative Modes',
-      illustrativeBadge: 'Illustrative Corridor',
+      modesLabel: 'Transport Modes',
+      corridorBadge: 'Trade Corridor',
       hubs: [
         {
           id: 'turkey-med',
@@ -547,7 +542,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: -7.6,
           corridorType: 'multimodal',
           summary:
-            'Illustrative short-sea maritime and express air corridor linking Mediterranean export ports with major Maghreb and North African commercial gateways.',
+            'Short-sea maritime and express air corridor linking Turkish Mediterranean export ports with major Maghreb and North African commercial gateways.',
           modes: ['Ocean FCL / LCL', 'Express Air Freight', 'Container Drayage'],
         },
         {
@@ -558,7 +553,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 3.4,
           corridorType: 'multimodal',
           summary:
-            'Illustrative high-demand container and air cargo corridor supporting industrial supplies, construction materials, FMCG, and project equipment across West African ports and airports.',
+            'High-demand container and air cargo corridor supporting industrial supplies, construction materials, FMCG, and project equipment across West African ports and airports.',
           modes: ['Container Services (20’ / 40’ HC)', 'Ocean Freight', 'Air Cargo'],
         },
         {
@@ -569,7 +564,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 43.1,
           corridorType: 'ocean',
           summary:
-            'Illustrative strategic maritime and sea-air gateway serving Horn of Africa trade routes and inland multimodal corridors.',
+            'Strategic maritime and sea-air gateway serving Horn of Africa trade routes and inland multimodal corridors.',
           modes: ['Ocean Freight', 'Multimodal Transit', 'Reefer & Project'],
         },
         {
@@ -580,7 +575,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 39.7,
           corridorType: 'multimodal',
           summary:
-            'Illustrative East African deep-water port and aviation corridor connecting coastal maritime terminals with fast-growing regional commercial centers.',
+            'East African deep-water port and aviation corridor connecting coastal maritime terminals with fast-growing regional commercial centers.',
           modes: ['Ocean FCL / LCL', 'Air Freight', 'Container Handling'],
         },
         {
@@ -591,7 +586,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 31.0,
           corridorType: 'ocean',
           summary:
-            'Illustrative long-haul maritime container and air freight corridor supporting heavy machinery, commercial distribution, and specialized container transport across Southern Africa.',
+            'Long-haul maritime container and air freight corridor supporting heavy machinery, commercial distribution, and specialized container transport across Southern Africa.',
           modes: ['Ocean Freight', '40’ HC / Flat Rack', 'Air Freight'],
         },
       ],
@@ -736,9 +731,6 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'Your Next Destination Starts Here.',
       subtitle:
         'Provide your shipment parameters below. Our logistics planning structure captures everything needed for air freight, ocean freight, or warehousing quotations.',
-      demoBannerTitle: 'Demonstration Mode Active',
-      demoBannerDesc:
-        'No backend quote endpoint is configured in this environment. Submitting the form validates your inputs and displays a local request preview without transmitting data to a server.',
       fields: {
         fullName: 'Full Name',
         companyName: 'Company Name',
@@ -772,7 +764,6 @@ export const translations: Record<Language, TranslationContent> = {
       },
       submitButton: 'Submit Quote Request',
       submittingButton: 'Validating & Sending...',
-      demoSubmitButton: 'Preview Quote Request (Demo Mode)',
       validation: {
         required: 'This field is required.',
         invalidEmail: 'Please enter a valid email address.',
@@ -780,17 +771,19 @@ export const translations: Record<Language, TranslationContent> = {
         fixErrors: 'Please review the highlighted fields before continuing.',
       },
       responses: {
-        demoTitle: 'Demonstration Preview — Not Submitted to a Server',
-        demoMessage:
-          'All form fields passed validation. Because no backend endpoint (VITE_QUOTE_API_URL) is configured, this request was not sent externally. Configure a backend endpoint to enable live quote intake.',
-        demoPayloadLabel: 'Validated Quote Payload Preview',
-        resetButton: 'Create Another Preview',
+        directTitle: 'Your Quote Request Is Ready',
+        directMessage:
+          'Your shipment details have been verified and formatted. Choose WhatsApp or Email below to send your request directly to our operations desk.',
+        directSummaryLabel: 'Shipment Summary',
+        sendWhatsAppButton: 'Send via WhatsApp',
+        sendEmailButton: 'Send via Email',
+        resetButton: 'New Quote Request',
         liveSuccessTitle: 'Quote Request Accepted',
         liveSuccessMessage:
-          'Your quote request has been received by the configured OVAL GLOBAL endpoint.',
+          'Your quote request has been received by the OVAL GLOBAL operations desk.',
         liveErrorTitle: 'Submission Could Not Be Completed',
         liveErrorMessage:
-          'The configured quote service did not accept the request. Please verify connectivity and try again.',
+          'We could not complete your request right now. Please verify your connection and try again.',
       },
       containerCaption: 'INTERACTIVE 3D CONTAINER UNIT',
       containerSpec: 'ISO 40FT HIGH CUBE · DRAG TO INSPECT',
@@ -808,27 +801,26 @@ export const translations: Record<Language, TranslationContent> = {
       servicesTitle: 'Services',
       contactTitle: 'Contact & Headquarters',
       followTitle: 'Connect',
-      contactNote: 'Replace email, phone, and social placeholders with official details before production launch.',
       addressLabel: 'Headquarters',
       addressValue: 'Aksaray, İnkılap Cd. No: 24/1, 34096 Fatih/İstanbul',
       openInMaps: 'Open in Google Maps',
-      emailValue: 'info@ovalglobal.example',
-      phoneValue: '+00 (000) 000 00 00',
+      emailValue: 'info@ovalgloballojistik.com',
+      whatsappDirectLabel: 'WhatsApp Business Support Desk',
       privacyPolicy: 'Privacy Policy',
       termsConditions: 'Terms and Conditions',
       copyright: '© {year} OVAL GLOBAL. All rights reserved.',
       legalModal: {
-        privacyTitle: 'Privacy Policy (Template Notice)',
+        privacyTitle: 'Privacy Policy',
         privacyBody: [
-          'This website is prepared for OVAL GLOBAL. Before live deployment, replace this placeholder notice with your organization’s finalized privacy policy reviewed by legal counsel.',
-          'When running in Demonstration Mode, quote form entries remain strictly in your local browser session and are not transmitted to external servers.',
-          'When connected to a production backend, shipment inquiry details are used solely to evaluate freight routes, prepare quotations, and coordinate logistics services.',
+          'OVAL GLOBAL LOJİSTİK protects the confidentiality of contact details and shipment specifications shared through our digital channels.',
+          'Information provided via quote requests or direct communication channels is processed solely to evaluate freight routes, prepare commercial proposals, and coordinate international logistics operations.',
+          'For inquiries regarding personal data processing or deletion requests, please contact our Istanbul headquarters directly.',
         ],
-        termsTitle: 'Terms and Conditions (Template Notice)',
+        termsTitle: 'Terms and Conditions',
         termsBody: [
-          'These placeholder terms govern access to the OVAL GLOBAL digital showcase. Replace with official terms of service and carriage conditions prior to production publication.',
-          'Illustrative 3D visualizations, trade corridors, and interactive maps are presented for conceptual demonstration of logistics capabilities.',
-          'Final transit schedules, freight rates, and service terms are confirmed exclusively through written commercial agreements.',
+          'Access to and use of the OVAL GLOBAL LOJİSTİK website are subject to applicable international freight forwarding regulations and Turkish commercial law.',
+          'Transit routes, equipment specifications, and service descriptions presented on this website provide an overview of our air, ocean, container, and warehousing capabilities.',
+          'Final transit schedules, freight tariffs, and carriage conditions are confirmed exclusively through written commercial agreements and booking confirmations.',
         ],
         close: 'Close',
       },
@@ -1116,16 +1108,14 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'Türkiye’den Çıkıyor, Afrika’nın Her Köşesine Ulaşıyoruz.',
       description:
         'Türkiye çıkışlı uluslararası hava kargo hatlarımızın ve denizyolu konteyner rotalarımızın Kuzey, Batı, Doğu ve Güney Afrika’ya nasıl bağlandığını 3B küre üzerinde keşfedin.',
-      illustrativeNotice:
-        'Örnek Ağ Görselleştirmesi — Gösterilen bölgesel noktalar ve rotalar Türkiye çıkışlı Afrika ticaret koridorlarını temsil eder; yurt dışı şirket ofis dizini değildir.',
       interactionHint: 'Küreyi döndürmek için sürükleyin · Türkiye veya herhangi bir Afrika koridor noktasına tıklayın',
       selectHubPrompt: '3B küre üzerinden veya aşağıdaki listeden Türkiye (çıkış) ya da bir Afrika varış koridoru seçin.',
       corridorFilterAll: 'Tüm Koridorlar',
       corridorFilterAir: 'Hava Hatları',
       corridorFilterOcean: 'Deniz Hatları',
       corridorLabel: 'Koridor Profili',
-      modesLabel: 'Örnek Taşıma Modları',
-      illustrativeBadge: 'Örnek Koridor',
+      modesLabel: 'Taşıma Modları',
+      corridorBadge: 'Ticaret Koridoru',
       hubs: [
         {
           id: 'turkey-med',
@@ -1146,7 +1136,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: -7.6,
           corridorType: 'multimodal',
           summary:
-            'Akdeniz limanlarını Mağrip ve Kuzey Afrika’nın ticaret kapılarına hızlı deniz taşımacılığı ve ekspres hava kargo ile bağlayan örnek koridor.',
+            'Akdeniz limanlarını Mağrip ve Kuzey Afrika’nın ticaret kapılarına hızlı deniz taşımacılığı ve ekspres hava kargo ile bağlayan ticaret koridoru.',
           modes: ['Denizyolu FCL / LCL', 'Ekspres Hava Kargo', 'Konteyner Taşıma'],
         },
         {
@@ -1157,7 +1147,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 3.4,
           corridorType: 'multimodal',
           summary:
-            'Sanayi ürünleri, inşaat malzemeleri, hızlı tüketim ve proje ekipmanları için Batı Afrika liman ve havalimanlarına uzanan örnek yoğun lojistik koridoru.',
+            'Sanayi ürünleri, inşaat malzemeleri, hızlı tüketim ve proje ekipmanları için Batı Afrika liman ve havalimanlarına uzanan yoğun lojistik koridoru.',
           modes: ['Konteyner (20’ / 40’ HC)', 'Denizyolu', 'Hava Kargo'],
         },
         {
@@ -1168,7 +1158,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 43.1,
           corridorType: 'ocean',
           summary:
-            'Afrika Boynuzu ticaret hatlarına ve kara içi aktarma koridorlarına hizmet veren örnek stratejik deniz ve deniz-hava geçiş noktası.',
+            'Afrika Boynuzu ticaret hatlarına ve kara içi aktarma koridorlarına hizmet veren stratejik deniz ve deniz-hava geçiş noktası.',
           modes: ['Denizyolu', 'Multimodal Aktarma', 'Reefer ve Proje'],
         },
         {
@@ -1179,7 +1169,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 39.7,
           corridorType: 'multimodal',
           summary:
-            'Doğu Afrika derin su limanlarını ve hava kargo terminallerini hızla büyüyen bölgesel ticaret merkezlerine bağlayan örnek koridor.',
+            'Doğu Afrika derin su limanlarını ve hava kargo terminallerini hızla büyüyen bölgesel ticaret merkezlerine bağlayan lojistik koridoru.',
           modes: ['Denizyolu FCL / LCL', 'Hava Kargo', 'Konteyner Elleçleme'],
         },
         {
@@ -1190,7 +1180,7 @@ export const translations: Record<Language, TranslationContent> = {
           lon: 31.0,
           corridorType: 'ocean',
           summary:
-            'Güney Afrika pazarları için ağır makine, ticari dağıtım ve özel konteyner taşımacılığını destekleyen örnek uzun mesafe deniz ve hava hattı.',
+            'Güney Afrika pazarları için ağır makine, ticari dağıtım ve özel konteyner taşımacılığını destekleyen uzun mesafe deniz ve hava hattı.',
           modes: ['Denizyolu', '40’ HC / Flat Rack', 'Hava Kargo'],
         },
       ],
@@ -1335,9 +1325,6 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'Bir Sonraki Destinasyonunuz Burada Başlar.',
       subtitle:
         'Gönderi detaylarınızı aşağıda paylaşın. Formumuz hava kargo, denizyolu ve depolama teklifleri için gerekli tüm teknik parametreleri toplar.',
-      demoBannerTitle: 'Demo Modu Aktif',
-      demoBannerDesc:
-        'Bu ortamda yapılandırılmış bir sunucu teklif servisi bulunmamaktadır. Formu gönderdiğinizde alanlar doğrulanır ve veriler dış sunucuya iletilmeden yerel bir talep önizlemesi gösterilir.',
       fields: {
         fullName: 'Ad Soyad',
         companyName: 'Şirket Adı',
@@ -1370,8 +1357,7 @@ export const translations: Record<Language, TranslationContent> = {
         other: 'Diğer Lojistik Hizmetleri',
       },
       submitButton: 'Teklif Talebini Gönder',
-      submittingButton: 'Doğrulanıyor ve Gönderiliyor...',
-      demoSubmitButton: 'Teklif Talebini Önizle (Demo Modu)',
+      submittingButton: 'Hazırlanıyor ve Gönderiliyor...',
       validation: {
         required: 'Bu alan zorunludur.',
         invalidEmail: 'Lütfen geçerli bir e-posta adresi girin.',
@@ -1379,17 +1365,19 @@ export const translations: Record<Language, TranslationContent> = {
         fixErrors: 'Devam etmeden önce vurgulanan alanları kontrol edin.',
       },
       responses: {
-        demoTitle: 'Demo Önizlemesi — Sunucuya Gönderilmedi',
-        demoMessage:
-          'Tüm form alanları doğrulandı. Yapılandırılmış bir backend adresi (VITE_QUOTE_API_URL) bulunmadığı için talep dışarıya gönderilmedi. Canlı talep alımı için backend bağlantısını yapılandırın.',
-        demoPayloadLabel: 'Doğrulanmış Teklif Verisi Önizlemesi',
-        resetButton: 'Yeni Önizleme Oluştur',
+        directTitle: 'Teklif Talebiniz Gönderime Hazır',
+        directMessage:
+          'Gönderi bilgileriniz doğrulandı ve özetlendi. Operasyon ekibimize doğrudan iletmek için aşağıdan WhatsApp veya E-posta kanalını seçebilirsiniz.',
+        directSummaryLabel: 'Gönderi Özeti',
+        sendWhatsAppButton: 'WhatsApp ile Gönder',
+        sendEmailButton: 'E-posta ile Gönder',
+        resetButton: 'Yeni Teklif Formu',
         liveSuccessTitle: 'Teklif Talebiniz Alındı',
         liveSuccessMessage:
-          'Teklif talebiniz yapılandırılmış OVAL GLOBAL servisi tarafından kabul edildi.',
+          'Teklif talebiniz OVAL GLOBAL operasyon ekibimize başarıyla iletildi.',
         liveErrorTitle: 'Gönderim Tamamlanamadı',
         liveErrorMessage:
-          'Yapılandırılmış teklif servisi talebi kabul etmedi. Lütfen bağlantıyı kontrol edip tekrar deneyin.',
+          'Talebiniz şu anda iletilemedi. Lütfen bağlantınızı kontrol edip tekrar deneyin.',
       },
       containerCaption: 'ETKİLEŞİMLİ 3B KONTEYNER ÜNİTESİ',
       containerSpec: 'ISO 40FT HIGH CUBE · İNCELEMEK İÇİN SÜRÜKLEYİN',
@@ -1407,27 +1395,26 @@ export const translations: Record<Language, TranslationContent> = {
       servicesTitle: 'Hizmetler',
       contactTitle: 'İletişim ve Merkez Ofis',
       followTitle: 'Sosyal Medya',
-      contactNote: 'Yayına almadan önce e-posta, telefon ve sosyal medya yer tutucularını güncelleyin.',
       addressLabel: 'Merkez Ofis',
       addressValue: 'Aksaray, İnkılap Cd. No: 24/1, 34096 Fatih/İstanbul',
       openInMaps: 'Google Haritalar’da aç',
-      emailValue: 'info@ovalglobal.example',
-      phoneValue: '+00 (000) 000 00 00',
+      emailValue: 'info@ovalgloballojistik.com',
+      whatsappDirectLabel: 'WhatsApp Business Destek Hattı',
       privacyPolicy: 'Gizlilik Politikası',
       termsConditions: 'Kullanım Koşulları',
       copyright: '© {year} OVAL GLOBAL. Tüm hakları saklıdır.',
       legalModal: {
-        privacyTitle: 'Gizlilik Politikası (Şablon Bilgilendirme)',
+        privacyTitle: 'Gizlilik Politikası',
         privacyBody: [
-          'Bu web sitesi OVAL GLOBAL için hazırlanmıştır. Canlı yayına geçmeden önce bu şablon metni hukuk ekibinizin onayladığı resmi gizlilik politikası ile değiştirin.',
-          'Demo Modu etkinken teklif formuna girilen bilgiler yalnızca tarayıcı oturumunuzda kalır ve harici sunuculara iletilmez.',
-          'Canlı sunucuya bağlandığında gönderi talep bilgileri yalnızca rota planlama, teklif hazırlama ve lojistik koordinasyon amaçlarıyla kullanılır.',
+          'OVAL GLOBAL LOJİSTİK, dijital iletişim kanallarımız üzerinden paylaşılan iletişim ve gönderi bilgilerinin gizliliğini korumayı taahhüt eder.',
+          'Teklif formları ve doğrudan iletişim kanalları aracılığıyla iletilen bilgiler yalnızca rota planlaması, navlun teklifi hazırlama ve uluslararası lojistik operasyonlarının koordinasyonu amacıyla değerlendirilir.',
+          'Kişisel verilerinizin işlenmesine ilişkin tüm talepleriniz için İstanbul merkez ofisimizle doğrudan iletişime geçebilirsiniz.',
         ],
-        termsTitle: 'Kullanım Koşulları (Şablon Bilgilendirme)',
+        termsTitle: 'Kullanım Koşulları',
         termsBody: [
-          'Bu yer tutucu koşullar OVAL GLOBAL dijital deneyimine erişimi kapsar. Yayın öncesinde resmi hizmet ve taşıma koşullarınızla güncelleyin.',
-          '3B görselleştirmeler, ticaret koridorları ve etkileşimli haritalar lojistik yetkinliklerin kavramsal gösterimi amacıyla sunulmuştur.',
-          'Kesin transit süreleri, navlun ücretleri ve taşıma şartları yalnızca yazılı ticari sözleşmeler ile teyit edilir.',
+          'OVAL GLOBAL LOJİSTİK web sitesine erişim ve site kullanımı yürürlükteki uluslararası taşımacılık mevzuatı ve Türkiye Cumhuriyeti ticaret hukuku hükümlerine tabidir.',
+          'Web sitesinde yer alan güzergâhlar, ekipman ölçüleri ve hizmet içerikleri hava kargo, denizyolu, konteyner ve depolama operasyonlarımız hakkında genel bilgilendirme sunar.',
+          'Kesin transit süreleri, navlun tarifeleri ve taşıma koşulları yalnızca yazılı ticari sözleşmeler ve rezervasyon onayları ile kesinlik kazanır.',
         ],
         close: 'Kapat',
       },
@@ -1715,16 +1702,14 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'Au Départ de la Turquie. Vers Toute l’Afrique.',
       description:
         'Découvrez comment nos corridors aériens et lignes maritimes de conteneurs au départ de la Turquie relient l’Afrique du Nord, de l’Ouest, de l’Est et Australe.',
-      illustrativeNotice:
-        'Visualisation Illustrative du Réseau — Les nœuds et routes affichés représentent des corridors commerciaux exemples Turquie–Afrique et non un annuaire d’agences propres à l’étranger.',
       interactionHint: 'Faites glisser pour pivoter le globe · Cliquez sur la Turquie ou un corridor africain',
       selectHubPrompt: 'Sélectionnez la Turquie (origine) ou un corridor africain ci-dessous.',
       corridorFilterAll: 'Tous les Corridors',
       corridorFilterAir: 'Routes Aériennes',
       corridorFilterOcean: 'Lignes Maritimes',
       corridorLabel: 'Profil du Corridor',
-      modesLabel: 'Modes Illustratifs',
-      illustrativeBadge: 'Corridor Illustratif',
+      modesLabel: 'Modes de Transport',
+      corridorBadge: 'Corridor Commercial',
       hubs: [
         {
           id: 'turkey-med',
@@ -1934,9 +1919,6 @@ export const translations: Record<Language, TranslationContent> = {
       headline: 'Votre Prochaine Destination Commence Ici.',
       subtitle:
         'Renseignez les paramètres de votre expédition ci-dessous pour vos demandes de fret aérien, maritime, conteneurs ou entreposage au départ de la Turquie.',
-      demoBannerTitle: 'Mode Démonstration Actif',
-      demoBannerDesc:
-        'Aucun serveur de devis n’est configuré dans cet environnement. La soumission valide vos champs et affiche un aperçu local sans transmettre de données à un serveur.',
       fields: {
         fullName: 'Nom Complet',
         companyName: 'Société',
@@ -1969,8 +1951,7 @@ export const translations: Record<Language, TranslationContent> = {
         other: 'Autres Services Logistiques',
       },
       submitButton: 'Envoyer la Demande de Devis',
-      submittingButton: 'Validation & Envoi...',
-      demoSubmitButton: 'Prévisualiser le Devis (Mode Démo)',
+      submittingButton: 'Préparation & Envoi...',
       validation: {
         required: 'Ce champ est obligatoire.',
         invalidEmail: 'Veuillez saisir une adresse e-mail valide.',
@@ -1978,17 +1959,19 @@ export const translations: Record<Language, TranslationContent> = {
         fixErrors: 'Veuillez vérifier les champs en surbrillance avant de continuer.',
       },
       responses: {
-        demoTitle: 'Aperçu Démo — Non Envoyé à un Serveur',
-        demoMessage:
-          'Tous les champs sont valides. Aucun endpoint backend (VITE_QUOTE_API_URL) n’étant configuré, cette demande reste locale. Configurez un backend pour activer l’envoi réel.',
-        demoPayloadLabel: 'Aperçu des Données Validées',
-        resetButton: 'Créer un Nouvel Aperçu',
+        directTitle: 'Votre Demande de Devis Est Prête',
+        directMessage:
+          'Vos informations d’expédition ont été validées. Choisissez WhatsApp ou E-mail ci-dessous pour transmettre directement votre demande à notre équipe.',
+        directSummaryLabel: 'Récapitulatif de l’Expédition',
+        sendWhatsAppButton: 'Envoyer via WhatsApp',
+        sendEmailButton: 'Envoyer par E-mail',
+        resetButton: 'Nouvelle Demande',
         liveSuccessTitle: 'Demande de Devis Acceptée',
         liveSuccessMessage:
-          'Votre demande de devis a bien été reçue par le service OVAL GLOBAL configuré.',
+          'Votre demande de devis a bien été reçue par l’équipe opérationnelle OVAL GLOBAL.',
         liveErrorTitle: 'Échec de l’Envoi',
         liveErrorMessage:
-          'Le service de devis configuré n’a pas accepté la demande. Veuillez vérifier votre connexion et réessayer.',
+          'Votre demande n’a pas pu être envoyée pour le moment. Veuillez vérifier votre connexion et réessayer.',
       },
       containerCaption: 'UNITÉ CONTENEUR 3D STUDIO',
       containerSpec: 'ISO 40FT HIGH CUBE · SURVOLEZ POUR INSPECTER',
@@ -2006,27 +1989,26 @@ export const translations: Record<Language, TranslationContent> = {
       servicesTitle: 'Services',
       contactTitle: 'Contact & Siège Social',
       followTitle: 'Réseaux',
-      contactNote: 'Remplacez l’e-mail, le téléphone et les liens sociaux par vos coordonnées officielles avant mise en ligne.',
       addressLabel: 'Siège Social',
       addressValue: 'Aksaray, İnkılap Cd. No: 24/1, 34096 Fatih/İstanbul',
       openInMaps: 'Ouvrir dans Google Maps',
-      emailValue: 'info@ovalglobal.example',
-      phoneValue: '+00 (000) 000 00 00',
+      emailValue: 'info@ovalgloballojistik.com',
+      whatsappDirectLabel: 'Support Direct WhatsApp Business',
       privacyPolicy: 'Politique de Confidentialité',
       termsConditions: 'Conditions Générales',
       copyright: '© {year} OVAL GLOBAL. Tous droits réservés.',
       legalModal: {
-        privacyTitle: 'Politique de Confidentialité (Modèle)',
+        privacyTitle: 'Politique de Confidentialité',
         privacyBody: [
-          'Ce site est préparé pour OVAL GLOBAL. Avant mise en production, remplacez ce texte modèle par votre politique de confidentialité officielle validée juridiquement.',
-          'En Mode Démonstration, les données du formulaire de devis restent strictement dans votre navigateur et ne sont transmises à aucun serveur externe.',
-          'Une fois connecté à un serveur de production, les informations servent uniquement à préparer les devis et coordonner vos opérations logistiques.',
+          'OVAL GLOBAL LOJİSTİK protège la confidentialité des coordonnées et des informations d’expédition transmises via nos canaux numériques.',
+          'Les données communiquées dans les demandes de devis servent exclusivement à étudier les itinéraires, préparer des offres commerciales et coordonner vos opérations logistiques.',
+          'Pour toute question relative au traitement de vos données, vous pouvez contacter directement notre siège social à Istanbul.',
         ],
-        termsTitle: 'Conditions Générales (Modèle)',
+        termsTitle: 'Conditions Générales',
         termsBody: [
-          'Ces conditions modèles régissent l’accès à la vitrine numérique OVAL GLOBAL. Remplacez-les par vos conditions officielles avant publication.',
-          'Les visualisations 3D et corridors commerciaux sont présentés à titre illustratif des capacités logistiques.',
-          'Les délais, tarifs et conditions finales sont confirmés exclusivement par accords commerciaux écrits.',
+          'L’accès et l’utilisation du site OVAL GLOBAL LOJİSTİK sont soumis aux réglementations internationales du transport et au droit commercial turc.',
+          'Les corridors, spécifications d’équipements et descriptions présentés sur ce site reflètent nos capacités en fret aérien, maritime, conteneurs et entreposage.',
+          'Les délais de transit, tarifs de fret et conditions définitives sont confirmés exclusivement par accords commerciaux écrits.',
         ],
         close: 'Fermer',
       },

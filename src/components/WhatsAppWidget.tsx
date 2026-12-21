@@ -1,12 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
-/**
- * Configure your official WhatsApp Business phone number (digits only, with country code,
- * e.g. 905XXXXXXXXX) via `VITE_WHATSAPP_NUMBER` in `.env` before production deployment.
- */
 const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/[^\d]/g, '') || '';
 
 const WhatsAppGlyph: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
@@ -15,58 +11,75 @@ const WhatsAppGlyph: React.FC<{ className?: string }> = ({ className = 'h-5 w-5'
   </svg>
 );
 
-const ServiceMiniIcon: React.FC<{ id: 'container' | 'air' | 'warehousing' | 'general' }> = ({
+const SERVICE_ICON_ASSETS: Record<
+  'container' | 'air' | 'warehousing' | 'general',
+  { src: string; scaleClass: string }
+> = {
+  container: { src: '/images/wa-icon-container.jpg', scaleClass: 'scale-[1.22]' },
+  air: { src: '/images/wa-icon-air.jpg', scaleClass: 'scale-[1.18]' },
+  warehousing: { src: '/images/wa-icon-warehouse.jpg', scaleClass: 'scale-[1.22]' },
+  general: { src: '/images/wa-icon-support.jpg', scaleClass: 'scale-[1.12]' },
+};
+
+/**
+ * Photorealistic Cinema 4D / Octane miniature 3D studio icon matching the
+ * OVAL GLOBAL visual identity.
+ */
+const ServiceSelectIcon: React.FC<{ id: 'container' | 'air' | 'warehousing' | 'general' }> = ({
   id,
 }) => {
-  if (id === 'container') {
-    return (
-      <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <polygon points="5,23 31,23 27,29 9,29" fill="#002B5B" />
-        <rect x="10" y="16" width="7" height="7" fill="#0057FF" stroke="#FFFFFF" strokeWidth="1" />
-        <rect x="17" y="16" width="7" height="7" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1" />
-        <rect x="13" y="10" width="7" height="6" fill="#EAF2FF" stroke="#002B5B" strokeWidth="1" />
-        <rect x="24" y="12" width="4.5" height="11" fill="#FFFFFF" stroke="#002B5B" strokeWidth="1.2" />
-      </svg>
-    );
-  }
-  if (id === 'air') {
-    return (
-      <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <path
-          d="M29 9L17 15.5L10 13L7.5 15L13.5 19L12.5 26L15 27.5L19.5 21L27 22L28.5 19.5L22 17L29 9Z"
-          fill="#0057FF"
-          stroke="#002B5B"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <path d="M7 28L13 24" stroke="#38BDF8" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (id === 'warehousing') {
-    return (
-      <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <polygon points="18,6 31,13 18,20 5,13" fill="#EAF2FF" stroke="#002B5B" strokeWidth="1.3" />
-        <polygon points="5,13 18,20 18,30 5,23" fill="#FFFFFF" stroke="#002B5B" strokeWidth="1.3" />
-        <polygon points="31,13 18,20 18,30 31,23" fill="#0057FF" stroke="#002B5B" strokeWidth="1.3" />
-        <rect x="9" y="19" width="4" height="5" fill="#38BDF8" />
-      </svg>
-    );
-  }
-  return <WhatsAppGlyph className="h-5 w-5 text-[#16A34A]" />;
+  const asset = SERVICE_ICON_ASSETS[id];
+  return (
+    <img
+      src={asset.src}
+      alt=""
+      aria-hidden="true"
+      width={56}
+      height={56}
+      loading="eager"
+      decoding="async"
+      className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.28] ${asset.scaleClass}`}
+    />
+  );
 };
 
 export const WhatsAppWidget: React.FC = () => {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+
+  const items = t.whatsapp.items;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setActiveIndex(-1);
+      return;
+    }
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIndex((prev) => {
+          const next = prev < items.length - 1 ? prev + 1 : 0;
+          optionRefs.current[next]?.focus();
+          return next;
+        });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIndex((prev) => {
+          const next = prev > 0 ? prev - 1 : items.length - 1;
+          optionRefs.current[next]?.focus();
+          return next;
+        });
+      }
     };
+
     const onPointerDown = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
@@ -79,7 +92,7 @@ export const WhatsAppWidget: React.FC = () => {
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onPointerDown);
     };
-  }, [open]);
+  }, [open, items.length]);
 
   const buildWhatsAppHref = (prefill: string) => {
     const encoded = encodeURIComponent(prefill);
@@ -94,84 +107,98 @@ export const WhatsAppWidget: React.FC = () => {
       ref={containerRef}
       className="fixed bottom-4 right-4 z-[90] flex flex-col items-end sm:bottom-6 sm:right-6"
     >
-      {/* Animated Service Selector Card */}
+      {/* Sleek WhatsApp Business Select Bar Dropdown */}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            initial={{ opacity: 0, y: 14, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            role="dialog"
+            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            role="listbox"
             aria-label={t.whatsapp.title}
-            className="mb-3 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-oval-navy/15 bg-white shadow-[0_24px_65px_rgba(2,10,24,0.28)]"
+            className="mb-3.5 w-[336px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-[0_24px_65px_rgba(3,18,32,0.30)] ring-1 ring-white/25 sm:w-[356px]"
           >
-            {/* OVAL GLOBAL Deep Navy Header with WhatsApp Brand Mark */}
-            <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#020A18] to-[#002B5B] px-5 py-4 text-white">
-              <div className="flex items-center gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-white shadow-[0_0_20px_rgba(34,197,94,0.45)]">
-                  <WhatsAppGlyph className="h-5 w-5" />
-                </span>
-                <div className="leading-tight">
-                  <p className="font-display text-sm font-bold tracking-wide text-white">
-                    {t.whatsapp.title}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-blue-100/80">{t.whatsapp.subtitle}</p>
-                </div>
+            {/* Dark Charcoal-Navy Business Header */}
+            <div className="flex items-center gap-3.5 bg-[#051824] px-5 py-4 text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1BC550] text-white shadow-[0_0_18px_rgba(27,197,80,0.38)]">
+                <WhatsAppGlyph className="h-[22px] w-[22px]" />
+              </span>
+              <div className="min-w-0 leading-snug">
+                <p className="font-display text-[15px] font-bold tracking-[-0.01em] text-white">
+                  {t.whatsapp.title}
+                </p>
+                <p className="mt-0.5 text-[12.5px] font-normal text-[#A3B6C6]">
+                  {t.whatsapp.subtitle}
+                </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label={t.whatsapp.closeAria}
-                className="focus-ring-dark flex h-8 w-8 items-center justify-center rounded-full text-blue-200/70 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
 
-            {/* Service Action List */}
-            <div className="divide-y divide-oval-navy/8 p-2.5">
-              {t.whatsapp.items.map((item) => (
-                <a
-                  key={item.id}
-                  href={buildWhatsAppHref(item.prefill)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="focus-ring group flex items-center justify-between gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-oval-ice/75"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-oval-navy/10 bg-[#F4F8FF] transition-transform duration-300 group-hover:scale-105">
-                      <ServiceMiniIcon id={item.id} />
-                    </span>
-                    <span className="text-[13px] font-semibold text-oval-navy transition-colors group-hover:text-oval-royal">
-                      {item.label}
-                    </span>
-                  </div>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-oval-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-oval-royal" />
-                </a>
-              ))}
+            {/* Select Bar Options List */}
+            <div className="bg-white px-3.5 py-3 space-y-1">
+              {items.map((item, idx) => {
+                const isActive = activeIndex === idx;
+                return (
+                  <a
+                    key={item.id}
+                    ref={(el) => {
+                      optionRefs.current[idx] = el;
+                    }}
+                    role="option"
+                    aria-selected={isActive}
+                    href={buildWhatsAppHref(item.prefill)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onMouseLeave={() => setActiveIndex(-1)}
+                    onFocus={() => setActiveIndex(idx)}
+                    onClick={() => setOpen(false)}
+                    className={`group flex items-center justify-between gap-3 rounded-[14px] px-2.5 py-2.5 outline-none transition-all duration-200 ${
+                      isActive
+                        ? 'bg-[#F2F7FF]'
+                        : 'bg-transparent hover:bg-[#F2F7FF]'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border border-oval-navy/[0.07] bg-[#F5F7FB] shadow-[0_2px_8px_rgba(0,43,91,0.06)]">
+                        <ServiceSelectIcon id={item.id} />
+                      </span>
+                      <span
+                        className={`truncate text-[14.5px] font-bold tracking-[-0.01em] transition-colors ${
+                          isActive
+                            ? 'text-[#0057FF]'
+                            : 'text-[#0A1D2E] group-hover:text-[#0057FF]'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </div>
+                    <ArrowUpRight
+                      className={`h-4 w-4 shrink-0 transition-all duration-200 ${
+                        isActive
+                          ? 'translate-x-0.5 -translate-y-0.5 text-[#0057FF]'
+                          : 'text-[#90A4B7] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0057FF]'
+                      }`}
+                    />
+                  </a>
+                );
+              })}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Floating Theme-Matched WhatsApp Trigger Pill */}
+      {/* Vibrant Floating WhatsApp Pill Trigger */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={t.whatsapp.title}
-        className="focus-ring group inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#16A34A] px-4 py-3 text-sm font-bold text-white shadow-[0_12px_32px_rgba(22,163,74,0.38)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#15803D] sm:px-5 sm:py-3.5"
+        aria-label={open ? t.whatsapp.closeAria : t.whatsapp.title}
+        className="focus-ring group inline-flex items-center gap-2.5 rounded-full bg-[#1BC550] px-5 py-3 text-[15px] font-bold tracking-[-0.01em] text-white shadow-[0_10px_28px_rgba(27,197,80,0.44)] transition-all duration-200 hover:scale-[1.03] hover:bg-[#17B247] active:scale-[0.98] sm:px-6 sm:py-3.5"
       >
-        <span className="relative flex h-5 w-5 items-center justify-center">
-          {!open && (
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/40" />
-          )}
-          <WhatsAppGlyph className="relative h-5 w-5" />
-        </span>
-        <span className="font-display tracking-wide">{t.whatsapp.buttonLabel}</span>
+        <WhatsAppGlyph className="h-[21px] w-[21px] shrink-0" />
+        <span className="font-display">{t.whatsapp.buttonLabel}</span>
       </button>
     </div>
   );

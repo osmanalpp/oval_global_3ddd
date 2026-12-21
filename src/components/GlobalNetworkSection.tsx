@@ -1,6 +1,6 @@
 import React, { Suspense, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Info, Compass, Plane, Ship, Layers } from 'lucide-react';
+import { Compass, Plane, Ship, Layers } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useWebGLSupport } from '../hooks/useWebGLSupport';
 import { useDeviceTier } from '../hooks/useDeviceTier';
@@ -149,7 +149,7 @@ export const GlobalNetworkSection: React.FC = () => {
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-5">
                   <span className="inline-flex items-center gap-2 rounded-full border border-oval-sky/35 bg-oval-royal/20 px-3.5 py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-oval-sky uppercase">
                     <span className="h-1.5 w-1.5 rounded-full bg-oval-sky" />
-                    {t.network.illustrativeBadge}
+                    {t.network.corridorBadge}
                   </span>
                   <span className="font-mono text-xs text-blue-200/65">
                     {Math.abs(selectedHub.lat).toFixed(1)}°{selectedHub.lat >= 0 ? 'N' : 'S'} ·{' '}
@@ -216,12 +216,6 @@ export const GlobalNetworkSection: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Clear Illustrative Notice Banner */}
-        <div className="mt-6 flex items-start gap-3 border border-white/12 bg-white/[0.03] px-5 py-4 text-xs leading-relaxed text-blue-100/75">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-oval-sky" />
-          <p>{t.network.illustrativeNotice}</p>
         </div>
       </div>
     </section>

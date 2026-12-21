@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Mail, MapPin, Phone, ArrowUpRight, X } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, ArrowUpRight, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ParticleWordmark } from './ParticleWordmark';
 import { IataBadgeMark, TioBadgeMark } from './AccreditationMarks';
 
 const FOOTER_SOCIAL_LINKS = [
-  { label: 'LinkedIn', href: '#contact', placeholderNote: 'https://linkedin.com/company/oval-global' },
-  { label: 'X / Twitter', href: '#contact', placeholderNote: 'https://x.com/ovalglobal' },
-  { label: 'Instagram', href: '#contact', placeholderNote: 'https://instagram.com/ovalglobal' },
+  { label: 'LinkedIn', href: '#contact' },
+  { label: 'X / Twitter', href: '#contact' },
+  { label: 'Instagram', href: '#contact' },
 ];
+
+const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/[^\d]/g, '') || '';
 
 const GOOGLE_MAPS_ADDRESS_URL =
   'https://www.google.com/maps/search/?api=1&query=Aksaray%2C%20%C4%B0nk%C4%B1lap%20Cd.%20No%3A%2024%2F1%2C%2034096%20Fatih%2F%C4%B0stanbul';
@@ -147,7 +149,7 @@ export const Footer: React.FC = () => {
                   <a
                     key={social.label}
                     href={social.href}
-                    title={`Placeholder URL: ${social.placeholderNote}`}
+                    aria-label={social.label}
                     className="focus-ring-dark inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-blue-100 transition-colors hover:border-oval-sky hover:text-white"
                   >
                     <span>{social.label}</span>
@@ -226,7 +228,7 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Contact Placeholders */}
+          {/* Contact Details */}
           <div className="lg:col-span-3">
             <h3 className="font-mono text-[11px] font-semibold tracking-[0.2em] text-oval-sky uppercase">
               {t.footer.contactTitle}
@@ -251,16 +253,29 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 shrink-0 text-oval-sky" />
-                <span>{t.footer.emailValue}</span>
+                <a
+                  href={`mailto:${t.footer.emailValue}`}
+                  className="focus-ring-dark transition-colors hover:text-white"
+                >
+                  {t.footer.emailValue}
+                </a>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="h-4 w-4 shrink-0 text-oval-sky" />
-                <span>{t.footer.phoneValue}</span>
+                <MessageCircle className="h-4 w-4 shrink-0 text-[#22C55E]" />
+                <a
+                  href={
+                    WHATSAPP_NUMBER
+                      ? `https://wa.me/${WHATSAPP_NUMBER}`
+                      : `https://api.whatsapp.com/send?text=${encodeURIComponent('Merhaba OVAL GLOBAL')}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="focus-ring-dark transition-colors hover:text-white"
+                >
+                  {t.footer.whatsappDirectLabel}
+                </a>
               </li>
             </ul>
-            <p className="mt-4 text-[11px] leading-relaxed text-blue-200/50">
-              {t.footer.contactNote}
-            </p>
           </div>
         </div>
 

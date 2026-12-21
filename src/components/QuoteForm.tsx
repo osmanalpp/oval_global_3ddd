@@ -1,8 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Info, Loader2, RotateCcw, Send } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  MessageCircle,
+  RotateCcw,
+  Send,
+} from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ScrubbedTextReveal } from './ScrubbedTextReveal';
 import { QuoteMultimodalShowcase, MultimodalFocusMode } from './QuoteMultimodalShowcase';
+
+const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/[^\d]/g, '') || '';
 
 interface QuoteFormProps {
   preselectedService?: string;
@@ -48,7 +58,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<
-    'idle' | 'demo-preview' | 'live-success' | 'live-error'
+    'idle' | 'direct-dispatch' | 'live-success' | 'live-error'
   >('idle');
   const [hasBannerError, setHasBannerError] = useState(false);
   const [dioramaFocus, setDioramaFocus] = useState<MultimodalFocusMode>('all');
@@ -151,9 +161,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     setHasBannerError(false);
 
     if (!QUOTE_API_URL) {
-      await new Promise((r) => window.setTimeout(r, 420));
+      await new Promise((r) => window.setTimeout(r, 320));
       setSubmitting(false);
-      setSubmitState('demo-preview');
+      setSubmitState('direct-dispatch');
       return;
     }
 
@@ -180,6 +190,43 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
     setErrors({});
     setHasBannerError(false);
   };
+
+  const localizedServiceType =
+    values.serviceType === 'Air Freight'
+      ? t.quote.serviceOptions.air
+      : values.serviceType === 'Ocean Freight'
+        ? t.quote.serviceOptions.ocean
+        : values.serviceType === 'Container Services'
+          ? t.quote.serviceOptions.container
+          : values.serviceType === 'Warehousing'
+            ? t.quote.serviceOptions.warehousing
+            : t.quote.serviceOptions.other;
+
+  const formattedSummaryText = [
+    `OVAL GLOBAL — ${t.quote.eyebrow}`,
+    `${t.quote.fields.fullName}: ${values.fullName}`,
+    `${t.quote.fields.companyName}: ${values.companyName}`,
+    `${t.quote.fields.email}: ${values.email}`,
+    `${t.quote.fields.phone}: ${values.phone}`,
+    `${t.quote.fields.serviceType}: ${localizedServiceType}`,
+    `${t.quote.fields.origin}: ${values.origin}`,
+    `${t.quote.fields.destination}: ${values.destination}`,
+    `${t.quote.fields.cargoWeight}: ${values.cargoWeight}`,
+    `${t.quote.fields.cargoDimensions}: ${values.cargoDimensions}`,
+    values.additionalDetails.trim()
+      ? `${t.quote.fields.additionalDetails}: ${values.additionalDetails.trim()}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const whatsAppQuoteHref = WHATSAPP_NUMBER
+    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(formattedSummaryText)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(formattedSummaryText)}`;
+
+  const emailQuoteHref = `mailto:${t.footer.emailValue}?subject=${encodeURIComponent(
+    `OVAL GLOBAL — ${localizedServiceType} (${values.origin} → ${values.destination})`
+  )}&body=${encodeURIComponent(formattedSummaryText)}`;
 
   const inputBase =
     'focus-ring mt-1.5 w-full border bg-white px-4 py-3 text-sm text-oval-navy placeholder:text-slate-400 transition-colors';
@@ -221,51 +268,96 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
               focusMode={dioramaFocus}
               onSelectMode={setDioramaFocus}
             />
-
-            {!QUOTE_API_URL && (
-              <div className="mt-6 flex items-start gap-3 border border-oval-royal/20 bg-oval-ice/70 p-4 text-xs leading-relaxed text-oval-navy">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-oval-royal" />
-                <div>
-                  <p className="font-semibold text-oval-navy">{t.quote.demoBannerTitle}</p>
-                  <p className="mt-1 text-oval-muted">{t.quote.demoBannerDesc}</p>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Right Column: Quote Form */}
           <div className="border border-oval-navy/12 bg-white p-7 shadow-[0_24px_70px_rgba(0,43,91,0.06)] sm:p-10 lg:col-span-7">
-            {submitState === 'demo-preview' ? (
+            {submitState === 'direct-dispatch' ? (
               <div className="space-y-6" role="status" aria-live="polite">
                 <div className="flex items-start gap-3 border-l-4 border-oval-royal bg-oval-ice/60 p-5">
-                  <Info className="mt-0.5 h-5 w-5 shrink-0 text-oval-royal" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-oval-royal" />
                   <div>
                     <h3 className="font-display text-lg font-bold text-oval-navy">
-                      {t.quote.responses.demoTitle}
+                      {t.quote.responses.directTitle}
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-oval-muted">
-                      {t.quote.responses.demoMessage}
+                      {t.quote.responses.directMessage}
                     </p>
                   </div>
                 </div>
 
                 <div>
                   <p className="font-mono text-xs font-semibold tracking-eyebrow text-oval-muted uppercase">
-                    {t.quote.responses.demoPayloadLabel}
+                    {t.quote.responses.directSummaryLabel}
                   </p>
-                  <pre className="mt-3 max-h-72 overflow-auto border border-oval-navy/10 bg-[#F8FBFF] p-4 font-mono text-xs text-oval-navy">
-                    {JSON.stringify(values, null, 2)}
-                  </pre>
+                  <dl className="mt-3 grid grid-cols-1 gap-3 border border-oval-navy/10 bg-[#F8FBFF] p-5 text-sm sm:grid-cols-2">
+                    <div>
+                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                        {t.quote.fields.fullName}
+                      </dt>
+                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.fullName}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                        {t.quote.fields.companyName}
+                      </dt>
+                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.companyName}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                        {t.quote.fields.serviceType}
+                      </dt>
+                      <dd className="mt-0.5 font-semibold text-oval-royal">{localizedServiceType}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                        {t.quote.fields.origin} → {t.quote.fields.destination}
+                      </dt>
+                      <dd className="mt-0.5 font-semibold text-oval-navy">
+                        {values.origin} → {values.destination}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                        {t.quote.fields.cargoWeight}
+                      </dt>
+                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.cargoWeight}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] tracking-wider text-oval-muted uppercase">
+                        {t.quote.fields.cargoDimensions}
+                      </dt>
+                      <dd className="mt-0.5 font-semibold text-oval-navy">{values.cargoDimensions}</dd>
+                    </div>
+                  </dl>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="focus-ring inline-flex items-center gap-2 rounded-full bg-oval-navy px-7 py-3.5 font-mono text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-oval-royal"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>{t.quote.responses.resetButton}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={whatsAppQuoteHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring inline-flex items-center gap-2 rounded-full bg-[#19C450] px-6 py-3.5 font-mono text-xs font-semibold tracking-wider text-white uppercase shadow-[0_10px_24px_rgba(25,196,80,0.28)] transition-colors hover:bg-[#15A843]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>{t.quote.responses.sendWhatsAppButton}</span>
+                  </a>
+                  <a
+                    href={emailQuoteHref}
+                    className="focus-ring inline-flex items-center gap-2 rounded-full bg-oval-royal px-6 py-3.5 font-mono text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-oval-navy"
+                  >
+                    <Mail className="h-4 w-4" />
+                    <span>{t.quote.responses.sendEmailButton}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="focus-ring inline-flex items-center gap-2 rounded-full border border-oval-navy/20 bg-white px-5 py-3.5 font-mono text-xs font-semibold tracking-wider text-oval-navy uppercase transition-colors hover:border-oval-royal hover:text-oval-royal"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>{t.quote.responses.resetButton}</span>
+                  </button>
+                </div>
               </div>
             ) : submitState === 'live-success' ? (
               <div className="space-y-6" role="status" aria-live="polite">
@@ -536,9 +628,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
                     ) : (
                       <>
                         <Send className="h-4 w-4" />
-                        <span>
-                          {QUOTE_API_URL ? t.quote.submitButton : t.quote.demoSubmitButton}
-                        </span>
+                        <span>{t.quote.submitButton}</span>
                       </>
                     )}
                   </button>

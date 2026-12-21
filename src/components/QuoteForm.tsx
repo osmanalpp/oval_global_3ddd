@@ -13,6 +13,7 @@ import {
 import { useLanguage } from '../i18n/LanguageContext';
 import { ScrubbedTextReveal } from './ScrubbedTextReveal';
 import { QuoteMultimodalShowcase, MultimodalFocusMode } from './QuoteMultimodalShowcase';
+import type { CalculatorQuoteTransfer } from './FreightCalculatorSection';
 import {
   buildPayloadFingerprint,
   evaluateQuoteSecurity,
@@ -25,6 +26,7 @@ const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/[^\d]/g, 
 
 interface QuoteFormProps {
   preselectedService?: string;
+  calculatorPrefill?: CalculatorQuoteTransfer;
 }
 
 interface QuoteFormValues {
@@ -45,7 +47,10 @@ type FormErrors = Partial<Record<keyof QuoteFormValues, ValidationErrorKey>>;
 
 const QUOTE_API_URL: string | undefined = import.meta.env.VITE_QUOTE_API_URL?.trim() || undefined;
 
-export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
+export const QuoteForm: React.FC<QuoteFormProps> = ({
+  preselectedService,
+  calculatorPrefill,
+}) => {
   const { t, language } = useLanguage();
 
   const defaultOrigin =
@@ -127,6 +132,31 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({ preselectedService }) => {
       setDioramaFocus(mapped);
     }
   }, [preselectedService]);
+
+  useEffect(() => {
+    if (!calculatorPrefill) return;
+    setValues((prev) => ({
+      ...prev,
+      serviceType: calculatorPrefill.serviceType,
+      cargoWeight: calculatorPrefill.cargoWeight,
+      cargoDimensions: calculatorPrefill.cargoDimensions,
+      additionalDetails: calculatorPrefill.additionalDetails,
+    }));
+    const mapped: MultimodalFocusMode =
+      calculatorPrefill.serviceType === 'Air Freight'
+        ? 'air'
+        : calculatorPrefill.serviceType === 'Ocean Freight'
+          ? 'ocean'
+          : calculatorPrefill.serviceType === 'Road Freight'
+            ? 'road'
+            : calculatorPrefill.serviceType === 'Container Services'
+              ? 'container'
+              : calculatorPrefill.serviceType === 'Warehousing'
+                ? 'warehousing'
+                : 'all';
+    setDioramaFocus(mapped);
+    setSubmitState('idle');
+  }, [calculatorPrefill]);
 
   /**
    * Only Full Name and Email are required. Optional phone number is only

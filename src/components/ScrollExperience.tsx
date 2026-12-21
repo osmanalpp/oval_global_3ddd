@@ -281,7 +281,7 @@ export const ScrollExperience: React.FC = () => {
                 <div className="relative h-56 w-full overflow-hidden bg-[#072640]">
                   {idx === 0 && (
                     <img
-                      src="/images/air-approach.jpg"
+                      src="/images/air-approach.jpg?v=2"
                       alt={act.title}
                       className="h-full w-full object-cover"
                       loading="lazy"
@@ -305,7 +305,7 @@ export const ScrollExperience: React.FC = () => {
                   )}
                   {idx === 3 && (
                     <img
-                      src="/images/iso-container.jpg"
+                      src="/images/iso-container.jpg?v=2"
                       alt={act.title}
                       className="h-full w-full object-cover bg-[#EEF4FB]"
                       loading="lazy"
@@ -475,7 +475,7 @@ export const ScrollExperience: React.FC = () => {
           >
             <div className="relative h-[64vh] w-[58vw] max-w-[820px] overflow-hidden border border-white/15 bg-[#061C3D] shadow-[0_30px_90px_rgba(0,0,0,0.45)]">
               <img
-                src="/images/iso-container.jpg"
+                src="/images/iso-container.jpg?v=2"
                 alt="ISO 40FT High Cube Container"
                 className="h-full w-full object-cover object-center"
               />

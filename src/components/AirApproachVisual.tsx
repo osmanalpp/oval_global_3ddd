@@ -109,8 +109,9 @@ export const AirApproachVisual: React.FC<AirApproachVisualProps> = ({
         }}
       >
         <img
-          src="/images/air-approach.jpg"
+          src="/images/air-approach.jpg?v=2"
           alt="OVAL GLOBAL Cargo Freighter Approaching"
+          decoding="async"
           className="h-full w-full object-cover object-center"
         />
 

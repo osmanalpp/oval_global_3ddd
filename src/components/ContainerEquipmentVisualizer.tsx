@@ -21,7 +21,7 @@ interface UnitVisualConfig {
 
 const VISUAL_MAP: Record<ContainerUnitId, UnitVisualConfig> = {
   '20dc': {
-    image: '/images/container-20dc.jpg',
+    image: '/images/container-20dc.jpg?v=2',
     imageClass: 'object-contain scale-[0.86]',
     lengthPct: 50,
     heightPct: 86,
@@ -30,7 +30,7 @@ const VISUAL_MAP: Record<ContainerUnitId, UnitVisualConfig> = {
     icon: Package,
   },
   '40dc': {
-    image: '/images/container-40dc.jpg',
+    image: '/images/container-40dc.jpg?v=2',
     imageClass: 'object-cover scale-[1.02]',
     lengthPct: 100,
     heightPct: 86,
@@ -39,7 +39,7 @@ const VISUAL_MAP: Record<ContainerUnitId, UnitVisualConfig> = {
     icon: Maximize2,
   },
   '40hc': {
-    image: '/images/container-40hc.jpg',
+    image: '/images/container-40hc.jpg?v=2',
     imageClass: 'object-cover scale-[1.02]',
     lengthPct: 100,
     heightPct: 100,
@@ -48,7 +48,7 @@ const VISUAL_MAP: Record<ContainerUnitId, UnitVisualConfig> = {
     icon: ArrowUpDown,
   },
   special: {
-    image: '/images/container-reefer.jpg',
+    image: '/images/container-reefer.jpg?v=2',
     imageClass: 'object-cover scale-[1.02]',
     lengthPct: 100,
     heightPct: 94,

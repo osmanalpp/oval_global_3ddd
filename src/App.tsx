@@ -12,12 +12,20 @@ import { AboutSection } from './components/AboutSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { WhyChooseUsSection } from './components/WhyChooseUsSection';
 import { LogisticsProcess } from './components/LogisticsProcess';
+import {
+  FreightCalculatorSection,
+  CalculatorQuoteTransfer,
+} from './components/FreightCalculatorSection';
+import { AfricaExportFaqSection } from './components/AfricaExportFaqSection';
 import { QuoteForm } from './components/QuoteForm';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
 
 const OvalGlobalApp: React.FC = () => {
   const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
+  const [calculatorPrefill, setCalculatorPrefill] = useState<CalculatorQuoteTransfer | undefined>(
+    undefined
+  );
 
   return (
     <SmoothScrollProvider>
@@ -34,7 +42,12 @@ const OvalGlobalApp: React.FC = () => {
           <CertificationsSection />
           <WhyChooseUsSection />
           <LogisticsProcess />
-          <QuoteForm preselectedService={preselectedService} />
+          <FreightCalculatorSection onTransferToQuote={setCalculatorPrefill} />
+          <AfricaExportFaqSection />
+          <QuoteForm
+            preselectedService={preselectedService}
+            calculatorPrefill={calculatorPrefill}
+          />
         </main>
         <Footer />
         <WhatsAppWidget />

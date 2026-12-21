@@ -14,18 +14,19 @@ gsap.registerPlugin(ScrollTrigger);
 const OceanWakeScene = React.lazy(() =>
   import('../three/scenes/OceanWakeScene').then((m) => ({ default: m.OceanWakeScene }))
 );
+const RoadCorridorCanvas = React.lazy(() =>
+  import('../three/scenes/RoadCorridorCanvas').then((m) => ({ default: m.RoadCorridorCanvas }))
+);
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 /**
- * Zero-Re-Render 60fps 4-Act Physical Logistics Journey:
- * 01 — AIR FREIGHT: Approaching freighter flying toward camera
- * 02 — OCEAN FREIGHT: Seamless aerial top-down container vessel & WebGL sea glints
- * 03 — CONTAINER OPERATIONS: Studio ISO 40FT High Cube container showcase
- * 04 — WAREHOUSING CUTAWAY: Seamless exterior -> interior architectural cutaway peel
- *
- * (The single interactive 3D Turkey -> Africa Globe lives exclusively in #network below,
- * eliminating visual duplication and freeing a WebGL context for ultra-smooth scrolling.)
+ * Zero-Re-Render 60fps 5-Act Physical Logistics Journey:
+ * 01 — AIR FREIGHT: Approaching freighter flying toward camera + 3D cloud tunnel
+ * 02 — OCEAN FREIGHT: Seamless aerial top-down container vessel + WebGL ocean glints
+ * 03 — ROAD FREIGHT: Scroll-driven 3D highway semi-truck corridor + WebGL slipstream layer
+ * 04 — CONTAINER OPERATIONS: Studio ISO 40FT High Cube container showcase
+ * 05 — WAREHOUSING CUTAWAY: Seamless exterior -> interior architectural cutaway peel
  */
 export const ScrollExperience: React.FC = () => {
   const { t, language } = useLanguage();
@@ -40,18 +41,22 @@ export const ScrollExperience: React.FC = () => {
 
   // Zero-re-render mutable refs for silky 60fps scroll choreography
   const airApproachRef = useRef(0);
+  const roadApproachRef = useRef(0);
   const act2CurtainRef = useRef<HTMLDivElement>(null);
   const act2ShipRef = useRef<HTMLDivElement>(null);
   const act3CurtainRef = useRef<HTMLDivElement>(null);
-  const act3ContainerRef = useRef<HTMLDivElement>(null);
+  const act3RoadRef = useRef<HTMLDivElement>(null);
   const act4CurtainRef = useRef<HTMLDivElement>(null);
-  const act4ScaleRef = useRef<HTMLDivElement>(null);
-  const act4CutawayLayerRef = useRef<HTMLDivElement>(null);
-  const act4LaserRef = useRef<HTMLDivElement>(null);
-  const act4PctRef = useRef<HTMLSpanElement>(null);
+  const act4ContainerRef = useRef<HTMLDivElement>(null);
+  const act5CurtainRef = useRef<HTMLDivElement>(null);
+  const act5ScaleRef = useRef<HTMLDivElement>(null);
+  const act5CutawayLayerRef = useRef<HTMLDivElement>(null);
+  const act5LaserRef = useRef<HTMLDivElement>(null);
+  const act5PctRef = useRef<HTMLSpanElement>(null);
   const telemetryRef = useRef<HTMLSpanElement>(null);
   const progressBarRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  const roadService = t.services.items.find((s) => s.id === 'road');
   const containerService = t.services.items.find((s) => s.id === 'container');
 
   const acts = [
@@ -80,6 +85,24 @@ export const ScrollExperience: React.FC = () => {
     {
       index: '03',
       shortLabel:
+        language === 'tr' ? 'KARAYOLU' : language === 'fr' ? 'ROUTIER' : 'ROAD FREIGHT',
+      phase:
+        language === 'tr'
+          ? 'TÜRKİYE · İNTERMODAL KARAYOLU'
+          : language === 'fr'
+            ? 'CORRIDOR ROUTIER FTL / LTL'
+            : 'TURKEY · OVERLAND CORRIDOR',
+      title: roadService?.headline ?? 'Direct Overland Precision.',
+      description:
+        roadService?.description ??
+        'Full Truckload (FTL), Less-Than-Truckload (LTL), and port-to-door inland trucking.',
+      telemetry: '85 KM/H · 13.6M FTL / LTL · OVERLAND CORRIDOR',
+      speedLabel: 'FTL / LTL',
+      dark: false,
+    },
+    {
+      index: '04',
+      shortLabel:
         language === 'tr' ? 'KONTEYNER' : language === 'fr' ? 'CONTENEURS' : 'CONTAINERS',
       phase:
         language === 'tr'
@@ -94,7 +117,7 @@ export const ScrollExperience: React.FC = () => {
       dark: true,
     },
     {
-      index: '04',
+      index: '05',
       shortLabel:
         language === 'tr' ? 'DEPOLAMA' : language === 'fr' ? 'ENTREPOSAGE' : 'WAREHOUSING',
       phase: t.journey.chapters[4].phase,
@@ -113,15 +136,18 @@ export const ScrollExperience: React.FC = () => {
     let lastAct = 0;
 
     const applyProgress = (p: number) => {
-      const act1Local = clamp01(p / 0.24);
-      const act2Reveal = clamp01((p - 0.20) / 0.06);
-      const act2Local = clamp01((p - 0.24) / 0.25);
-      const act3Reveal = clamp01((p - 0.45) / 0.06);
-      const act3Local = clamp01((p - 0.49) / 0.25);
-      const act4Reveal = clamp01((p - 0.70) / 0.06);
-      const act4Cutaway = clamp01((p - 0.76) / 0.20);
+      const act1Local = clamp01(p / 0.19);
+      const act2Reveal = clamp01((p - 0.16) / 0.05);
+      const act2Local = clamp01((p - 0.20) / 0.20);
+      const act3Reveal = clamp01((p - 0.36) / 0.05);
+      const act3Local = clamp01((p - 0.40) / 0.20);
+      const act4Reveal = clamp01((p - 0.56) / 0.05);
+      const act4Local = clamp01((p - 0.60) / 0.20);
+      const act5Reveal = clamp01((p - 0.76) / 0.05);
+      const act5Cutaway = clamp01((p - 0.81) / 0.16);
 
       airApproachRef.current = act1Local;
+      roadApproachRef.current = act3Local;
 
       // Act 02: Ocean Curtain & Ship Glide
       if (act2CurtainRef.current) {
@@ -133,48 +159,67 @@ export const ScrollExperience: React.FC = () => {
         act2ShipRef.current.style.transform = `translate3d(12%, ${yPct.toFixed(2)}%, 0) scale(${sc.toFixed(3)})`;
       }
 
-      // Act 03: ISO Container Studio Zoom & Glide
+      // Act 03: Road Freight 3D Highway Approach & Perspective Glide
       if (act3CurtainRef.current) {
         act3CurtainRef.current.style.clipPath = `inset(${((1 - act3Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
       }
-      if (act3ContainerRef.current && !reducedMotion) {
-        const sc = 1.0 + act3Local * 0.1;
-        const tx = 6 - act3Local * 5;
-        act3ContainerRef.current.style.transform = `translate3d(${tx.toFixed(2)}%, 0%, 0) scale(${sc.toFixed(3)})`;
+      if (act3RoadRef.current && !reducedMotion) {
+        const sc = 1.0 + act3Local * 0.12;
+        const tx = 14 - act3Local * 5;
+        const ty = 1.5 - act3Local * 2;
+        const rotY = -2.8 + act3Local * 3.8;
+        act3RoadRef.current.style.transform = `perspective(1200px) translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${sc.toFixed(3)}) rotateY(${rotY.toFixed(2)}deg)`;
       }
 
-      // Act 04: Warehouse Cutaway Peel
+      // Act 04: ISO Container Studio Zoom & Glide
       if (act4CurtainRef.current) {
         act4CurtainRef.current.style.clipPath = `inset(${((1 - act4Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
       }
-      if (act4ScaleRef.current) {
-        act4ScaleRef.current.style.transform = `scale(${(0.98 + act4Cutaway * 0.06).toFixed(3)})`;
-      }
-      if (act4CutawayLayerRef.current) {
-        act4CutawayLayerRef.current.style.clipPath = `inset(0% ${((1 - act4Cutaway) * 100).toFixed(2)}% 0% 0%)`;
-      }
-      if (act4LaserRef.current) {
-        const showLaser = act4Cutaway > 0.03 && act4Cutaway < 0.97;
-        act4LaserRef.current.style.opacity = showLaser ? '1' : '0';
-        act4LaserRef.current.style.left = `${(act4Cutaway * 100).toFixed(2)}%`;
-      }
-      if (act4PctRef.current) {
-        act4PctRef.current.textContent = `${Math.round(act4Cutaway * 100)}%`;
+      if (act4ContainerRef.current && !reducedMotion) {
+        const sc = 1.0 + act4Local * 0.1;
+        const tx = 6 - act4Local * 5;
+        act4ContainerRef.current.style.transform = `translate3d(${tx.toFixed(2)}%, 0%, 0) scale(${sc.toFixed(3)})`;
       }
 
-      for (let i = 0; i < 4; i++) {
+      // Act 05: Warehouse Cutaway Peel
+      if (act5CurtainRef.current) {
+        act5CurtainRef.current.style.clipPath = `inset(${((1 - act5Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
+      }
+      if (act5ScaleRef.current) {
+        act5ScaleRef.current.style.transform = `scale(${(0.98 + act5Cutaway * 0.06).toFixed(3)})`;
+      }
+      if (act5CutawayLayerRef.current) {
+        act5CutawayLayerRef.current.style.clipPath = `inset(0% ${((1 - act5Cutaway) * 100).toFixed(2)}% 0% 0%)`;
+      }
+      if (act5LaserRef.current) {
+        const showLaser = act5Cutaway > 0.03 && act5Cutaway < 0.97;
+        act5LaserRef.current.style.opacity = showLaser ? '1' : '0';
+        act5LaserRef.current.style.left = `${(act5Cutaway * 100).toFixed(2)}%`;
+      }
+      if (act5PctRef.current) {
+        act5PctRef.current.textContent = `${Math.round(act5Cutaway * 100)}%`;
+      }
+
+      for (let i = 0; i < 5; i++) {
         const bar = progressBarRefs.current[i];
         if (bar) {
-          const fill = clamp01((p - i * 0.25) / 0.25) * 100;
+          const fill = clamp01((p - i * 0.2) / 0.2) * 100;
           bar.style.width = `${fill.toFixed(1)}%`;
         }
       }
 
-      const nextAct = p < 0.245 ? 0 : p < 0.495 ? 1 : p < 0.745 ? 2 : 3;
-      if (nextAct === 0 && telemetryRef.current) {
-        const dist = (3.8 - act1Local * 3.4).toFixed(1);
-        const spd = Math.round(835 + act1Local * 85);
-        telemetryRef.current.textContent = `DIST ${dist} KM · ${spd} KM/H · AFRICA AIR CORRIDOR`;
+      const nextAct =
+        p < 0.195 ? 0 : p < 0.395 ? 1 : p < 0.595 ? 2 : p < 0.795 ? 3 : 4;
+
+      if (telemetryRef.current) {
+        if (nextAct === 0) {
+          const dist = (3.8 - act1Local * 3.4).toFixed(1);
+          const spd = Math.round(835 + act1Local * 85);
+          telemetryRef.current.textContent = `DIST ${dist} KM · ${spd} KM/H · AFRICA AIR CORRIDOR`;
+        } else if (nextAct === 2) {
+          const spd = Math.round(78 + act3Local * 14);
+          telemetryRef.current.textContent = `${spd} KM/H · 13.6M FTL / LTL · OVERLAND CORRIDOR`;
+        }
       }
 
       if (nextAct !== lastAct) {
@@ -204,7 +249,8 @@ export const ScrollExperience: React.FC = () => {
     if (!wrapperRef.current) return;
     const rect = wrapperRef.current.getBoundingClientRect();
     const totalScrollable = wrapperRef.current.offsetHeight - window.innerHeight;
-    const targetProgress = idx === 0 ? 0.05 : idx === 1 ? 0.36 : idx === 2 ? 0.62 : 0.92;
+    const targets = [0.05, 0.28, 0.49, 0.69, 0.92];
+    const targetProgress = targets[idx] ?? 0.05;
     const targetY = window.scrollY + rect.top + targetProgress * totalScrollable;
     window.scrollTo({ top: targetY, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
@@ -251,13 +297,21 @@ export const ScrollExperience: React.FC = () => {
                   )}
                   {idx === 2 && (
                     <img
+                      src="/images/road-freight.jpg"
+                      alt={act.title}
+                      className="h-full w-full object-cover bg-[#EFF5FC]"
+                      loading="lazy"
+                    />
+                  )}
+                  {idx === 3 && (
+                    <img
                       src="/images/iso-container.jpg"
                       alt={act.title}
                       className="h-full w-full object-cover bg-[#EEF4FB]"
                       loading="lazy"
                     />
                   )}
-                  {idx === 3 && (
+                  {idx === 4 && (
                     <img
                       src="/images/warehouse-cutaway.jpg"
                       alt={act.title}
@@ -284,13 +338,13 @@ export const ScrollExperience: React.FC = () => {
     );
   }
 
-  // Desktop & Tablet Crisp 320vh 4-Act Physical Journey (Zero Duplicate Globe)
+  // Desktop & Tablet Crisp 400vh 5-Act Physical Journey (Light -> Dark -> Light -> Dark -> Light)
   return (
     <section
       id="journey"
       ref={wrapperRef}
       aria-label={t.journey.eyebrow}
-      className="relative h-[320vh] bg-white"
+      className="relative h-[400vh] bg-white"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* ================= ACT 01: AIR FREIGHT FLYING TOWARD CAMERA ================= */}
@@ -361,10 +415,51 @@ export const ScrollExperience: React.FC = () => {
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-r from-[#04182B]/90 via-[#04182B]/45 via-38% to-transparent" />
         </div>
 
-        {/* ================= ACT 03: DARK INDUSTRIAL ISO CONTAINER STAGE ================= */}
+        {/* ================= ACT 03: 3D ROAD FREIGHT HIGHWAY CORRIDOR ================= */}
         <div
           ref={act3CurtainRef}
-          className="absolute inset-0 z-[3] overflow-hidden bg-[#03132A] will-change-[clip-path]"
+          className="absolute inset-0 z-[3] overflow-hidden bg-[#EAF2FC] will-change-[clip-path]"
+          style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+        >
+          {/* Scroll-Synchronized 3D Perspective Semi-Truck Highway Advance */}
+          <div
+            ref={act3RoadRef}
+            className="pointer-events-none absolute inset-0 z-[1] will-change-transform"
+            style={{
+              transform: 'perspective(1200px) translate3d(14%, 1.5%, 0) scale(1.0) rotateY(-2.8deg)',
+            }}
+          >
+            <img
+              src="/images/road-freight.jpg"
+              alt=""
+              className="h-full w-full object-cover object-[38%_55%]"
+            />
+          </div>
+
+          {/* Real-Time WebGL 3D Highway Motion & Aerodynamic Slipstream Layer */}
+          {webglSupported && hasMounted && (
+            <div className="pointer-events-none absolute inset-0 z-[2]">
+              <CanvasErrorBoundary scene="hero">
+                <Suspense fallback={null}>
+                  <RoadCorridorCanvas
+                    dpr={dpr}
+                    isVisible={isVisible && actIndex === 2}
+                    roadProgressRef={roadApproachRef}
+                    reducedMotion={reducedMotion}
+                  />
+                </Suspense>
+              </CanvasErrorBoundary>
+            </div>
+          )}
+
+          {/* Soft Editorial Readability Vignette on Left (Keeps Cab Crisp on Right) */}
+          <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-r from-white via-white/75 via-30% to-transparent" />
+        </div>
+
+        {/* ================= ACT 04: DARK INDUSTRIAL ISO CONTAINER STAGE ================= */}
+        <div
+          ref={act4CurtainRef}
+          className="absolute inset-0 z-[4] overflow-hidden bg-[#03132A] will-change-[clip-path]"
           style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
         >
           <div className="absolute inset-0 editorial-grid-dark opacity-70" />
@@ -374,7 +469,7 @@ export const ScrollExperience: React.FC = () => {
           />
 
           <div
-            ref={act3ContainerRef}
+            ref={act4ContainerRef}
             className="absolute inset-0 flex items-center justify-end pr-6 will-change-transform lg:pr-14"
             style={{ transform: 'translate3d(6%, 0%, 0) scale(1)' }}
           >
@@ -394,16 +489,16 @@ export const ScrollExperience: React.FC = () => {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#03132A] via-[#03132A]/75 via-36% to-transparent" />
         </div>
 
-        {/* ================= ACT 04: ARCHITECTURAL WAREHOUSE CUTAWAY PEEL ================= */}
+        {/* ================= ACT 05: ARCHITECTURAL WAREHOUSE CUTAWAY PEEL ================= */}
         <div
-          ref={act4CurtainRef}
-          className="absolute inset-0 z-[4] overflow-hidden bg-white will-change-[clip-path]"
+          ref={act5CurtainRef}
+          className="absolute inset-0 z-[5] overflow-hidden bg-white will-change-[clip-path]"
           style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
         >
           <div className="absolute inset-0 editorial-grid opacity-45" />
 
           <div
-            ref={act4ScaleRef}
+            ref={act5ScaleRef}
             className="absolute inset-0 flex items-center justify-end pr-6 will-change-transform lg:pr-14"
             style={{ transform: 'scale(0.98)' }}
           >
@@ -415,7 +510,7 @@ export const ScrollExperience: React.FC = () => {
               />
 
               <div
-                ref={act4CutawayLayerRef}
+                ref={act5CutawayLayerRef}
                 className="absolute inset-0 will-change-[clip-path]"
                 style={{ clipPath: 'inset(0% 100% 0% 0%)' }}
               >
@@ -427,7 +522,7 @@ export const ScrollExperience: React.FC = () => {
               </div>
 
               <div
-                ref={act4LaserRef}
+                ref={act5LaserRef}
                 className="pointer-events-none absolute inset-y-8 w-[2px] bg-gradient-to-b from-transparent via-oval-royal to-transparent shadow-[0_0_18px_#0057FF]"
                 style={{ left: '0%', opacity: 0 }}
               />
@@ -468,7 +563,7 @@ export const ScrollExperience: React.FC = () => {
           <div className="my-auto max-w-md lg:max-w-lg">
             <div className="flex items-center gap-3 font-mono text-xs font-bold">
               <span className={activeAct.dark ? 'text-oval-sky' : 'text-oval-royal'}>
-                {activeAct.index} / 04
+                {activeAct.index} / 05
               </span>
               <span
                 className={`h-[1px] w-10 ${
@@ -496,7 +591,7 @@ export const ScrollExperience: React.FC = () => {
               {activeAct.description}
             </p>
 
-            {actIndex === 3 && (
+            {actIndex === 4 && (
               <div className="mt-6 inline-flex items-center gap-3 border border-oval-royal/25 bg-oval-ice/80 px-4 py-2 font-mono text-[11px] font-semibold text-oval-royal uppercase">
                 <span>
                   {language === 'tr'
@@ -505,13 +600,13 @@ export const ScrollExperience: React.FC = () => {
                       ? 'COUPE ARCHITECTURALE'
                       : 'ARCHITECTURAL CUTAWAY'}
                 </span>
-                <span ref={act4PctRef}>0%</span>
+                <span ref={act5PctRef}>0%</span>
               </div>
             )}
           </div>
 
-          {/* Bottom Interactive 4-Act Swiss Progress Rail */}
-          <div className="pointer-events-auto grid grid-cols-4 gap-3 border-t border-current/15 pt-4">
+          {/* Bottom Interactive 5-Act Swiss Progress Rail */}
+          <div className="pointer-events-auto grid grid-cols-5 gap-3 border-t border-current/15 pt-4">
             {acts.map((act, idx) => {
               const isCurrent = idx === actIndex;
               return (
@@ -538,10 +633,10 @@ export const ScrollExperience: React.FC = () => {
                     />
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold">
+                    <span className="font-mono text-[10px] font-bold lg:text-[11px]">
                       {act.index} — {act.shortLabel}
                     </span>
-                    <span className="hidden font-mono text-[10px] opacity-70 lg:inline">
+                    <span className="hidden font-mono text-[10px] opacity-70 xl:inline">
                       {act.speedLabel}
                     </span>
                   </div>

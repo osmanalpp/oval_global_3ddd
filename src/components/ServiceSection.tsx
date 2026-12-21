@@ -355,7 +355,7 @@ const SingleServiceBlock: React.FC<SingleServiceBlockProps> = ({
             <div className="flex h-full flex-col justify-between bg-white">
               <div className="relative h-[300px] w-full overflow-hidden bg-[#EFF5FC] sm:h-[360px] lg:h-[390px]">
                 <img
-                  src="/images/road-freight.jpg"
+                  src="/images/road-freight.jpg?v=2"
                   alt={category}
                   className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   loading="lazy"

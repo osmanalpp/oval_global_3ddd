@@ -17,7 +17,7 @@ const SERVICE_ICON_ASSETS: Record<
 > = {
   container: { src: '/images/wa-icon-container.jpg', scaleClass: 'scale-[1.22]' },
   air: { src: '/images/wa-icon-air.jpg', scaleClass: 'scale-[1.18]' },
-  road: { src: '/images/wa-icon-road.jpg', scaleClass: 'scale-[1.18]' },
+  road: { src: '/images/wa-icon-road.jpg?v=2', scaleClass: 'scale-[1.18]' },
   warehousing: { src: '/images/wa-icon-warehouse.jpg', scaleClass: 'scale-[1.22]' },
   general: { src: '/images/wa-icon-support.jpg', scaleClass: 'scale-[1.12]' },
 };

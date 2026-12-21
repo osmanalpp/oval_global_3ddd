@@ -297,7 +297,7 @@ export const ScrollExperience: React.FC = () => {
                   )}
                   {idx === 2 && (
                     <img
-                      src="/images/road-freight.jpg"
+                      src="/images/road-freight.jpg?v=2"
                       alt={act.title}
                       className="h-full w-full object-cover bg-[#EFF5FC]"
                       loading="lazy"
@@ -430,7 +430,7 @@ export const ScrollExperience: React.FC = () => {
             }}
           >
             <img
-              src="/images/road-freight.jpg"
+              src="/images/road-freight.jpg?v=2"
               alt=""
               className="h-full w-full object-cover object-[38%_55%]"
             />

@@ -8,14 +8,15 @@ import { useInViewRender } from '../hooks/useInViewRender';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { CanvasErrorBoundary } from './CanvasErrorBoundary';
 import { AirApproachVisual } from './AirApproachVisual';
+import { DrivingTruckVisual } from './DrivingTruckVisual';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const OceanWakeScene = React.lazy(() =>
   import('../three/scenes/OceanWakeScene').then((m) => ({ default: m.OceanWakeScene }))
 );
-const RoadCorridorCanvas = React.lazy(() =>
-  import('../three/scenes/RoadCorridorCanvas').then((m) => ({ default: m.RoadCorridorCanvas }))
+const RoadHighwayScene = React.lazy(() =>
+  import('../three/scenes/RoadHighwayScene').then((m) => ({ default: m.RoadHighwayScene }))
 );
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -46,6 +47,8 @@ export const ScrollExperience: React.FC = () => {
   const act2ShipRef = useRef<HTMLDivElement>(null);
   const act3CurtainRef = useRef<HTMLDivElement>(null);
   const act3RoadRef = useRef<HTMLDivElement>(null);
+  const act3RouteFillRef = useRef<HTMLDivElement>(null);
+  const act3RouteKmRef = useRef<HTMLSpanElement>(null);
   const act4CurtainRef = useRef<HTMLDivElement>(null);
   const act4ContainerRef = useRef<HTMLDivElement>(null);
   const act5CurtainRef = useRef<HTMLDivElement>(null);
@@ -159,16 +162,24 @@ export const ScrollExperience: React.FC = () => {
         act2ShipRef.current.style.transform = `translate3d(12%, ${yPct.toFixed(2)}%, 0) scale(${sc.toFixed(3)})`;
       }
 
-      // Act 03: Road Freight 3D Highway Approach & Perspective Glide
+      // Act 03: Branded OVAL Truck Driving Dead-Parallel Centered Inside Right Lane
       if (act3CurtainRef.current) {
         act3CurtainRef.current.style.clipPath = `inset(${((1 - act3Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
       }
       if (act3RoadRef.current && !reducedMotion) {
-        const sc = 1.0 + act3Local * 0.12;
-        const tx = 14 - act3Local * 5;
-        const ty = 1.5 - act3Local * 2;
-        const rotY = -2.8 + act3Local * 3.8;
-        act3RoadRef.current.style.transform = `perspective(1200px) translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0) scale(${sc.toFixed(3)}) rotateY(${rotY.toFixed(2)}deg)`;
+        // Exact 19.1° lane-locked travel vector keeping cab clear of left copy at all scroll positions
+        const tx = 11 - act3Local * 13.5;
+        const ty = -5.8 + act3Local * 7.18;
+        const sc = 0.86 + act3Local * 0.1;
+        const suspensionBob = Math.sin(act3Local * Math.PI * 8) * 0.14;
+        act3RoadRef.current.style.transform = `translate3d(${tx.toFixed(2)}%, ${(ty + suspensionBob).toFixed(2)}%, 0) scale(${sc.toFixed(3)})`;
+      }
+      if (act3RouteFillRef.current) {
+        act3RouteFillRef.current.style.width = `${(act3Local * 100).toFixed(1)}%`;
+      }
+      if (act3RouteKmRef.current) {
+        const km = Math.round(act3Local * 460);
+        act3RouteKmRef.current.textContent = `${km} KM`;
       }
 
       // Act 04: ISO Container Studio Zoom & Glide
@@ -415,33 +426,18 @@ export const ScrollExperience: React.FC = () => {
           <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-r from-[#04182B]/90 via-[#04182B]/45 via-38% to-transparent" />
         </div>
 
-        {/* ================= ACT 03: 3D ROAD FREIGHT HIGHWAY CORRIDOR ================= */}
+        {/* ================= ACT 03: 3D ISOMETRIC DRIVING HIGHWAY + BRANDED OVAL TRUCK ================= */}
         <div
           ref={act3CurtainRef}
-          className="absolute inset-0 z-[3] overflow-hidden bg-[#EAF2FC] will-change-[clip-path]"
+          className="absolute inset-0 z-[3] overflow-hidden bg-[#F2F7FD] will-change-[clip-path]"
           style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
         >
-          {/* Scroll-Synchronized 3D Perspective Semi-Truck Highway Advance */}
-          <div
-            ref={act3RoadRef}
-            className="pointer-events-none absolute inset-0 z-[1] will-change-transform"
-            style={{
-              transform: 'perspective(1200px) translate3d(14%, 1.5%, 0) scale(1.0) rotateY(-2.8deg)',
-            }}
-          >
-            <img
-              src="/images/road-freight.jpg?v=2"
-              alt=""
-              className="h-full w-full object-cover object-[38%_55%]"
-            />
-          </div>
-
-          {/* Real-Time WebGL 3D Highway Motion & Aerodynamic Slipstream Layer */}
+          {/* Real-Time Three.js 3D Isometric Elevated Viaduct, Moving Lane Dashes & Passing Gantry Arches */}
           {webglSupported && hasMounted && (
-            <div className="pointer-events-none absolute inset-0 z-[2]">
+            <div className="pointer-events-none absolute inset-0 z-[1]">
               <CanvasErrorBoundary scene="hero">
                 <Suspense fallback={null}>
-                  <RoadCorridorCanvas
+                  <RoadHighwayScene
                     dpr={dpr}
                     isVisible={isVisible && actIndex === 2}
                     roadProgressRef={roadApproachRef}
@@ -452,8 +448,55 @@ export const ScrollExperience: React.FC = () => {
             </div>
           )}
 
-          {/* Soft Editorial Readability Vignette on Left (Keeps Cab Crisp on Right) */}
-          <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-r from-white via-white/75 via-30% to-transparent" />
+          {/* Left & Bottom Crisp Readability Gradients (Keeps Truck & Road Ahead 100% Sharp) */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-[48%] bg-gradient-to-r from-white via-white/95 via-68% to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-white via-white/90 to-transparent" />
+
+          {/* Photorealistic Branded OVAL GLOBAL Semi-Truck Centered in Right Lane with Spinning 3D Wheels */}
+          <div className="pointer-events-none absolute inset-0 z-[3] flex items-center justify-end pr-[3.5vw] pt-[12vh]">
+            <div
+              ref={act3RoadRef}
+              className="relative w-[49vw] max-w-[630px] will-change-transform"
+              style={{
+                transform: 'translate3d(11%, -5.8%, 0) scale(0.86)',
+              }}
+            >
+              <DrivingTruckVisual
+                roadProgressRef={roadApproachRef}
+                isVisible={isVisible && actIndex === 2}
+                reducedMotion={reducedMotion}
+              />
+            </div>
+          </div>
+
+          {/* Live 4-Milestone Overland Highway Route Progress Card (Bottom-Right) */}
+          <div className="pointer-events-none absolute bottom-24 right-8 z-[4] hidden w-[360px] border border-oval-navy/12 bg-white/95 px-5 py-3.5 shadow-[0_14px_38px_rgba(0,43,91,0.10)] backdrop-blur-md lg:block lg:right-14">
+            <div className="flex items-center justify-between font-mono text-[10px] font-bold tracking-wider uppercase">
+              <span className="text-oval-royal">
+                {language === 'tr'
+                  ? 'CANLI KARAYOLU GÜZERGÂHI'
+                  : language === 'fr'
+                    ? 'ITINÉRAIRE ROUTIER EN DIRECT'
+                    : 'LIVE OVERLAND ROUTE'}
+              </span>
+              <span ref={act3RouteKmRef} className="text-oval-navy">
+                0 KM
+              </span>
+            </div>
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-oval-navy/10">
+              <div
+                ref={act3RouteFillRef}
+                className="h-full rounded-full bg-gradient-to-r from-oval-royal to-oval-sky"
+                style={{ width: '0%' }}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between font-mono text-[9px] font-semibold tracking-wider text-oval-muted uppercase">
+              <span>{language === 'tr' ? 'FABRİKA' : language === 'fr' ? 'USINE' : 'FACTORY'}</span>
+              <span>{language === 'tr' ? 'OTOYOL' : language === 'fr' ? 'AUTOROUTE' : 'HIGHWAY'}</span>
+              <span>{language === 'tr' ? 'GÜMRÜK' : language === 'fr' ? 'DOUANE' : 'CUSTOMS'}</span>
+              <span>{language === 'tr' ? 'LİMAN' : language === 'fr' ? 'PORT' : 'PORT'}</span>
+            </div>
+          </div>
         </div>
 
         {/* ================= ACT 04: DARK INDUSTRIAL ISO CONTAINER STAGE ================= */}

@@ -11,10 +11,10 @@ export const AfricaExportFaqSection: React.FC = () => {
   const copy = useMemo(() => {
     if (language === 'fr') {
       return {
-        eyebrow: 'GUIDE EXPORT AFRIQUE & FAQ',
+        eyebrow: 'GUIDE EXPORT MONDIAL & AFRIQUE · FAQ',
         headline: 'Documents Clés & Questions Fréquentes.',
         subtitle:
-          'Préparez vos expéditions au départ de la Turquie vers l’Afrique en toute clarté : certificats de suivi électronique (BESC / ECTN), calcul du poids taxable et choix FCL/LCL.',
+          'Préparez vos expéditions internationales au départ de la Turquie vers le monde entier — avec un focus particulier sur les certificats de suivi africains (BESC / ECTN), le poids taxable et le choix FCL/LCL.',
         guideTitle: 'Certificats & Conformité par Corridor',
         corridors: [
           {
@@ -68,10 +68,10 @@ export const AfricaExportFaqSection: React.FC = () => {
 
     if (language === 'en') {
       return {
-        eyebrow: 'AFRICA EXPORT GUIDE & FAQ',
+        eyebrow: 'GLOBAL & AFRICA EXPORT GUIDE · FAQ',
         headline: 'Essential Documentation & Key Answers.',
         subtitle:
-          'Navigate Turkey-to-Africa shipping requirements with confidence—from mandatory electronic cargo tracking notes (ECTN / BESC) to chargeable weight and container selection.',
+          'Navigate worldwide Turkey-origin shipping requirements with confidence—including specialized Africa cargo tracking notes (ECTN / BESC), chargeable weight, and container selection.',
         guideTitle: 'Regional Compliance & Documentation Snapshot',
         corridors: [
           {
@@ -124,10 +124,10 @@ export const AfricaExportFaqSection: React.FC = () => {
     }
 
     return {
-      eyebrow: 'AFRİKA İHRACAT REHBERİ & SSS',
-      headline: 'İhracat Evrakları ve Sıkça Sorulan Sorular.',
+      eyebrow: 'KÜRESEL & AFRİKA İHRACAT REHBERİ · SSS',
+      headline: 'Uluslararası Evraklar ve Sıkça Sorulan Sorular.',
       subtitle:
-        'Türkiye’den Afrika’ya yapılan hava, deniz ve karayolu gönderilerinde en çok merak edilen belge süreçleri (ECTN / BESC), hacimsel ağırlık ve ekipman seçimi hakkında net yanıtlar.',
+        'Türkiye’den dünyanın her noktasına yapılan hava, deniz ve karayolu gönderilerinde en çok merak edilen küresel süreçler, Afrika yükleme sertifikaları (ECTN / BESC), hacimsel ağırlık ve ekipman seçimi.',
       guideTitle: 'Bölgelere Göre Temel Afrika İhracat Belgeleri',
       corridors: [
         {

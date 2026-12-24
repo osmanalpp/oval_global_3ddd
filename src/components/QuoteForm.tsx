@@ -22,7 +22,10 @@ import {
   sanitizeField,
 } from '../utils/quoteSecurity';
 
-const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/[^\d]/g, '') || '';
+import {
+  WHATSAPP_AIR_CARGO,
+  WHATSAPP_CONTAINER_WAREHOUSE,
+} from './WhatsAppWidget';
 
 interface QuoteFormProps {
   preselectedService?: string;
@@ -61,7 +64,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     companyName: '',
     email: '',
     phone: '',
-    serviceType: 'Air Freight',
+    serviceType: '',
     origin: defaultOrigin,
     destination: '',
     cargoWeight: '',
@@ -159,7 +162,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   }, [calculatorPrefill]);
 
   /**
-   * Only Full Name and Email are required. Optional phone number is only
+   * Full Name, Email, and Service Type are required. Optional phone number is only
    * format-validated when the user chooses to enter one.
    */
   const validate = (): FormErrors => {
@@ -171,6 +174,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       nextErrors.email = 'required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email.trim())) {
       nextErrors.email = 'invalidEmail';
+    }
+    if (!values.serviceType.trim()) {
+      nextErrors.serviceType = 'required';
     }
     if (values.phone.trim() && values.phone.replace(/[^\d]/g, '').length < 7) {
       nextErrors.phone = 'invalidPhone';
@@ -337,9 +343,14 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       ? `${values.origin} → ${values.destination}`
       : values.origin.trim() || values.destination.trim() || '';
 
-  const whatsAppQuoteHref = WHATSAPP_NUMBER
-    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(formattedSummaryText)}`
-    : `https://api.whatsapp.com/send?text=${encodeURIComponent(formattedSummaryText)}`;
+  const targetWhatsAppNumber =
+    values.serviceType === 'Air Freight'
+      ? WHATSAPP_AIR_CARGO
+      : WHATSAPP_CONTAINER_WAREHOUSE;
+
+  const whatsAppQuoteHref = `https://wa.me/${targetWhatsAppNumber}?text=${encodeURIComponent(
+    formattedSummaryText
+  )}`;
 
   const emailQuoteHref = `mailto:${t.footer.emailValue}?subject=${encodeURIComponent(
     `OVAL GLOBAL — ${localizedServiceType}${routeLine ? ` (${routeLine})` : ''}`
@@ -675,14 +686,18 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
                 <div>
                   <label htmlFor="quote-serviceType" className="block text-xs font-semibold text-oval-navy">
-                    {t.quote.fields.serviceType}
+                    {t.quote.fields.serviceType} <span className="text-oval-royal">*</span>
                   </label>
                   <select
                     id="quote-serviceType"
+                    required
                     value={values.serviceType}
                     onChange={(e) => handleChange('serviceType', e.target.value)}
+                    aria-invalid={Boolean(errors.serviceType)}
+                    aria-describedby={errors.serviceType ? 'err-serviceType' : undefined}
                     className={getFieldClass('serviceType')}
                   >
+                    <option value="">{t.quote.servicePlaceholder}</option>
                     <option value="Air Freight">{t.quote.serviceOptions.air}</option>
                     <option value="Ocean Freight">{t.quote.serviceOptions.ocean}</option>
                     <option value="Road Freight">{t.quote.serviceOptions.road}</option>
@@ -690,6 +705,11 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                     <option value="Warehousing">{t.quote.serviceOptions.warehousing}</option>
                     <option value="Other Logistics Services">{t.quote.serviceOptions.other}</option>
                   </select>
+                  {getErrorText('serviceType') && (
+                    <p id="err-serviceType" className="mt-1 text-xs text-red-600">
+                      {getErrorText('serviceType')}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

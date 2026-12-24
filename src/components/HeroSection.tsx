@@ -150,9 +150,9 @@ export const HeroSection: React.FC = () => {
             </span>
           </motion.div>
 
-          {/* Masked Line-by-Line Monumental Editorial Headline */}
-          <h1 className="font-display text-[2.85rem] font-bold leading-[1.08] tracking-[-0.035em] text-oval-navy sm:text-6xl lg:text-[4.65rem]">
-            <span className="block overflow-hidden pb-1">
+          {/* Masked Line-by-Line Monumental Editorial Headline (Extra Top Padding Preserves Turkish Ö/Ü/İ/Ğ Diacritics) */}
+          <h1 className="font-display text-[2.85rem] font-bold leading-[1.14] tracking-[-0.035em] text-oval-navy sm:text-6xl lg:text-[4.65rem]">
+            <span className="block overflow-hidden pb-1 pt-[0.16em] -mt-[0.16em]">
               <motion.span
                 initial={reducedMotion ? false : { y: '105%' }}
                 animate={{ y: '0%' }}
@@ -163,7 +163,7 @@ export const HeroSection: React.FC = () => {
                 <span className="text-oval-royal">{t.hero.headlineLine1Highlight}</span>
               </motion.span>
             </span>
-            <span className="block overflow-hidden pb-2">
+            <span className="block overflow-hidden pb-2 pt-[0.16em] -mt-[0.16em]">
               <motion.span
                 initial={reducedMotion ? false : { y: '105%' }}
                 animate={{ y: '0%' }}

@@ -70,7 +70,7 @@ export const ScrollExperience: React.FC = () => {
       phase: t.journey.chapters[0].phase,
       title: t.journey.chapters[0].title,
       description: t.journey.chapters[0].description,
-      telemetry: 'DIST 3.8 KM · 835 KM/H · AFRICA AIR CORRIDOR',
+      telemetry: 'DIST 3.8 KM · 835 KM/H · GLOBAL AIR CORRIDOR',
       speedLabel: '890 KM/H',
       dark: false,
     },
@@ -81,7 +81,7 @@ export const ScrollExperience: React.FC = () => {
       phase: t.journey.chapters[3].phase,
       title: t.journey.chapters[3].title,
       description: t.journey.chapters[3].description,
-      telemetry: '22 KTS · AFRICA FCL / LCL MARITIME LANE',
+      telemetry: '22 KTS · GLOBAL FCL / LCL MARITIME LANE',
       speedLabel: '22 KTS',
       dark: true,
     },
@@ -109,10 +109,10 @@ export const ScrollExperience: React.FC = () => {
         language === 'tr' ? 'KONTEYNER' : language === 'fr' ? 'CONTENEURS' : 'CONTAINERS',
       phase:
         language === 'tr'
-          ? 'TÜRKİYE → AFRİKA KONTEYNER'
+          ? 'KÜRESEL ISO KONTEYNER'
           : language === 'fr'
             ? 'ÉQUIPEMENTS CONTENEURS ISO'
-            : 'TURKEY → AFRICA CONTAINERS',
+            : 'GLOBAL ISO CONTAINERS',
       title: containerService?.headline ?? 'ISO Container Logistics',
       description: containerService?.description ?? t.journey.chapters[2].description,
       telemetry: "ISO 20' DC · 40' DC · 40' HC · REEFER",
@@ -226,7 +226,7 @@ export const ScrollExperience: React.FC = () => {
         if (nextAct === 0) {
           const dist = (3.8 - act1Local * 3.4).toFixed(1);
           const spd = Math.round(835 + act1Local * 85);
-          telemetryRef.current.textContent = `DIST ${dist} KM · ${spd} KM/H · AFRICA AIR CORRIDOR`;
+          telemetryRef.current.textContent = `DIST ${dist} KM · ${spd} KM/H · GLOBAL AIR CORRIDOR`;
         } else if (nextAct === 2) {
           const spd = Math.round(78 + act3Local * 14);
           telemetryRef.current.textContent = `${spd} KM/H · 13.6M FTL / LTL · OVERLAND CORRIDOR`;

@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Mail, MapPin, MessageCircle, ArrowUpRight, X } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone, QrCode, ArrowUpRight, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ParticleWordmark } from './ParticleWordmark';
 import { IataBadgeMark, TioBadgeMark } from './AccreditationMarks';
+import {
+  WHATSAPP_AIR_CARGO,
+  WHATSAPP_CONTAINER_WAREHOUSE,
+} from './WhatsAppWidget';
 
 const FOOTER_SOCIAL_LINKS = [
   { label: 'LinkedIn', href: '#contact' },
@@ -11,45 +15,44 @@ const FOOTER_SOCIAL_LINKS = [
   { label: 'Instagram', href: '#contact' },
 ];
 
-const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/[^\d]/g, '') || '';
-
 const GOOGLE_MAPS_ADDRESS_URL =
   'https://www.google.com/maps/search/?api=1&query=Aksaray%2C%20%C4%B0nk%C4%B1lap%20Cd.%20No%3A%2024%2F1%2C%2034096%20Fatih%2F%C4%B0stanbul';
 
 export const Footer: React.FC = () => {
   const { t, language } = useLanguage();
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
+  const [wechatOpen, setWechatOpen] = useState(false);
   const year = new Date().getFullYear();
 
   const marqueeItems =
     language === 'tr'
       ? [
-          'TÜRKİYE → AFRİKA LOJİSTİK KORİDORLARI',
+          'KÜRESEL LOJİSTİK ÇÖZÜMLERİ',
           'ULUSLARARASI HAVA KARGO',
           'DENİZYOLU FCL & LCL',
           'KARAYOLU FTL & LTL',
           'KONTEYNER HİZMETLERİ',
           'İHRACAT DEPOLAMA',
-          'KUZEY · BATI · DOĞU · GÜNEY AFRİKA',
+          'AVRUPA · AFRİKA · ASYA · ORTA DOĞU · AMERİKA',
         ]
       : language === 'fr'
         ? [
-            'CORRIDORS LOGISTIQUES TURQUIE → AFRIQUE',
+            'SOLUTIONS LOGISTIQUES MONDIALES',
             'FRET AÉRIEN INTERNATIONAL',
             'MARITIME FCL & LCL',
             'TRANSPORT ROUTIER FTL & LTL',
             'SERVICES CONTENEURS ISO',
             'ENTREPOSAGE EXPORT',
-            'AFRIQUE DU NORD · OUEST · EST · AUSTRALE',
+            'EUROPE · AFRIQUE · ASIE · MOYEN-ORIENT · AMÉRIQUES',
           ]
         : [
-            'TURKEY → AFRICA TRADE CORRIDORS',
+            'WORLDWIDE LOGISTICS SOLUTIONS',
             'INTERNATIONAL AIR FREIGHT',
             'OCEAN FCL & LCL',
             'ROAD FREIGHT FTL & LTL',
             'CONTAINER SERVICES',
             'EXPORT WAREHOUSING',
-            'NORTH · WEST · EAST · SOUTHERN AFRICA',
+            'EUROPE · AFRICA · ASIA · MIDDLE EAST · AMERICAS',
           ];
 
   return (
@@ -268,20 +271,55 @@ export const Footer: React.FC = () => {
                   {t.footer.emailValue}
                 </a>
               </li>
-              <li className="flex items-center gap-3">
-                <MessageCircle className="h-4 w-4 shrink-0 text-[#22C55E]" />
-                <a
-                  href={
-                    WHATSAPP_NUMBER
-                      ? `https://wa.me/${WHATSAPP_NUMBER}`
-                      : `https://api.whatsapp.com/send?text=${encodeURIComponent('Merhaba OVAL GLOBAL')}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-ring-dark transition-colors hover:text-white"
+              <li className="flex items-start gap-3">
+                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#22C55E]" />
+                <div>
+                  <span className="block font-mono text-[10px] tracking-wider text-blue-200/60 uppercase">
+                    {language === 'tr'
+                      ? 'Konteyner & Depolama'
+                      : language === 'fr'
+                        ? 'Conteneurs & Entreposage'
+                        : 'Container & Warehousing'}
+                  </span>
+                  <a
+                    href={`https://wa.me/${WHATSAPP_CONTAINER_WAREHOUSE}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring-dark font-medium text-white transition-colors hover:text-[#22C55E]"
+                  >
+                    0533 367 14 47
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-oval-sky" />
+                <div>
+                  <span className="block font-mono text-[10px] tracking-wider text-blue-200/60 uppercase">
+                    {language === 'tr'
+                      ? 'Uçak Kargo'
+                      : language === 'fr'
+                        ? 'Fret Aérien'
+                        : 'Air Cargo'}
+                  </span>
+                  <a
+                    href={`https://wa.me/${WHATSAPP_AIR_CARGO}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring-dark font-medium text-white transition-colors hover:text-oval-sky"
+                  >
+                    0534 697 98 47
+                  </a>
+                </div>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setWechatOpen(true)}
+                  className="focus-ring-dark inline-flex items-center gap-2 rounded-full border border-[#07C160]/40 bg-[#07C160]/10 px-4 py-2 font-mono text-[11px] font-semibold tracking-wider text-[#4ADE80] uppercase transition-colors hover:bg-[#07C160]/20 hover:text-white"
                 >
-                  {t.footer.whatsappDirectLabel}
-                </a>
+                  <QrCode className="h-3.5 w-3.5" />
+                  <span>WeChat QR</span>
+                </button>
               </li>
             </ul>
           </div>
@@ -366,6 +404,55 @@ export const Footer: React.FC = () => {
                   {t.footer.legalModal.close}
                 </button>
               </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* WeChat QR Code Modal (Footer Trigger) */}
+      <AnimatePresence>
+        {wechatOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setWechatOpen(false)}
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020A18]/80 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-label="WeChat QR"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-2xl border border-oval-navy/15 bg-white p-6 text-center text-oval-navy shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-oval-navy/10 pb-3">
+                <span className="font-display text-lg font-bold">OVAL GLOBAL — WeChat</span>
+                <button
+                  type="button"
+                  onClick={() => setWechatOpen(false)}
+                  aria-label={t.footer.legalModal.close}
+                  className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-oval-navy/15 hover:bg-oval-ice"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mt-5 flex justify-center">
+                <img
+                  src="/images/wechat-qr.jpg"
+                  alt="OVAL GLOBAL LOJİSTİK WeChat QR Code"
+                  className="h-60 w-60 rounded-xl border border-oval-navy/10 p-2 object-contain"
+                />
+              </div>
+              <p className="mt-3 text-xs text-oval-muted">
+                {language === 'tr'
+                  ? 'WeChat uygulamanızdan QR kodu taratarak bizimle iletişime geçebilirsiniz.'
+                  : language === 'fr'
+                    ? 'Scannez ce QR code avec WeChat pour nous contacter directement.'
+                    : 'Scan this QR code with WeChat to connect with OVAL GLOBAL.'}
+              </p>
             </motion.div>
           </motion.div>
         )}

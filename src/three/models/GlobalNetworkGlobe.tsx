@@ -15,19 +15,34 @@ export interface GlobalNetworkGlobeProps {
   showLabels?: boolean;
 }
 
-const ROUTE_PAIRS: { from: string; to: string; mode: 'air' | 'ocean' }[] = [
-  // Primary Eurasia / Mediterranean <-> Africa Air & Ocean Corridors
-  { from: 'turkey-med', to: 'north-africa', mode: 'ocean' },
-  { from: 'turkey-med', to: 'west-africa', mode: 'air' },
-  { from: 'turkey-med', to: 'horn-red-sea', mode: 'ocean' },
-  { from: 'turkey-med', to: 'east-africa', mode: 'air' },
-  { from: 'turkey-med', to: 'southern-africa', mode: 'air' },
-  // Intra-African Coastal Maritime & Regional Air Links
-  { from: 'north-africa', to: 'west-africa', mode: 'ocean' },
-  { from: 'west-africa', to: 'southern-africa', mode: 'ocean' },
-  { from: 'horn-red-sea', to: 'east-africa', mode: 'ocean' },
-  { from: 'east-africa', to: 'southern-africa', mode: 'ocean' },
-  { from: 'west-africa', to: 'east-africa', mode: 'air' },
+const AFRICA_HUB_IDS = new Set([
+  'north-africa',
+  'west-africa',
+  'east-africa',
+  'southern-africa',
+]);
+
+const ROUTE_PAIRS: {
+  from: string;
+  to: string;
+  mode: 'air' | 'ocean';
+  priorityAfrica?: boolean;
+}[] = [
+  // Global Worldwide Corridors from Turkey (Cool Electric Blue & Sky Blue)
+  { from: 'turkey-med', to: 'europe', mode: 'air' },
+  { from: 'turkey-med', to: 'americas', mode: 'air' },
+  { from: 'turkey-med', to: 'middle-east', mode: 'ocean' },
+  { from: 'turkey-med', to: 'asia-pacific', mode: 'ocean' },
+  { from: 'europe', to: 'americas', mode: 'ocean' },
+  { from: 'middle-east', to: 'asia-pacific', mode: 'air' },
+
+  // Priority Africa Transfer Corridors (Distinct Luminous Amber-Gold!)
+  { from: 'turkey-med', to: 'north-africa', mode: 'ocean', priorityAfrica: true },
+  { from: 'turkey-med', to: 'west-africa', mode: 'air', priorityAfrica: true },
+  { from: 'turkey-med', to: 'east-africa', mode: 'air', priorityAfrica: true },
+  { from: 'turkey-med', to: 'southern-africa', mode: 'ocean', priorityAfrica: true },
+  { from: 'north-africa', to: 'west-africa', mode: 'ocean', priorityAfrica: true },
+  { from: 'east-africa', to: 'southern-africa', mode: 'ocean', priorityAfrica: true },
 ];
 
 function latLonToVector3(lat: number, lon: number, radius: number): THREE.Vector3 {
@@ -42,11 +57,12 @@ function latLonToVector3(lat: number, lon: number, radius: number): THREE.Vector
 const cachedLandGeoMap = new Map<string, THREE.BufferGeometry>();
 
 /**
- * Generates (and caches) a crisp dotted landmass BufferGeometry on a Fibonacci sphere
- * so mounting/rendering globes never blocks the main thread mid-scroll.
+ * Generates (and caches) a crisp global dotted landmass BufferGeometry on a Fibonacci sphere.
+ * All continents shine clearly in cool sky/ice tones, while Africa carries a subtle warm
+ * amber-gold tint and Turkey shines bright white as the central origin hub.
  */
-function buildDottedLandGeometry(radius: number, sampleCount = 9200): THREE.BufferGeometry {
-  const cacheKey = `${radius.toFixed(2)}-${sampleCount}`;
+function buildDottedLandGeometry(radius: number, sampleCount = 10500): THREE.BufferGeometry {
+  const cacheKey = `global-v2-${radius.toFixed(2)}-${sampleCount}`;
   const existing = cachedLandGeoMap.get(cacheKey);
   if (existing) return existing;
 
@@ -132,10 +148,11 @@ function buildDottedLandGeometry(radius: number, sampleCount = 9200): THREE.Buff
   const colors: number[] = [];
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-  const cAfricaBright = new THREE.Color('#38BDF8');
-  const cAfricaWhite = new THREE.Color('#FFFFFF');
-  const cWorldSoft = new THREE.Color('#9EC5F8');
-  const cWorldDim = new THREE.Color('#4B77B8');
+  const cOriginWhite = new THREE.Color('#FFFFFF');
+  const cAfricaGold = new THREE.Color('#FCD34D');
+  const cAfricaWarm = new THREE.Color('#F59E0B');
+  const cWorldSky = new THREE.Color('#93C5FD');
+  const cWorldIce = new THREE.Color('#E0F2FE');
   const tempColor = new THREE.Color();
 
   for (let i = 0; i < sampleCount; i++) {
@@ -159,7 +176,6 @@ function buildDottedLandGeometry(radius: number, sampleCount = 9200): THREE.Buff
 
     positions.push(nx * (radius + 0.015), ny * (radius + 0.015), nz * (radius + 0.015));
 
-    // Highlight Turkey (primary origin country) & Africa prominently on the 3D globe
     const isTurkey =
       lat >= 35.8 && lat <= 42.3 && wrappedLon >= 26.0 && wrappedLon <= 45.0;
     const isAfrica =
@@ -170,13 +186,13 @@ function buildDottedLandGeometry(radius: number, sampleCount = 9200): THREE.Buff
       !(lat > 31 && wrappedLon > 35);
 
     if (isTurkey) {
-      tempColor.copy(cAfricaWhite);
+      tempColor.copy(cOriginWhite);
     } else if (isAfrica) {
       const shimmer = (Math.sin(nx * 5.2 + ny * 4.1) + 1) * 0.5;
-      tempColor.copy(shimmer > 0.45 ? cAfricaBright : cAfricaWhite);
+      tempColor.copy(shimmer > 0.45 ? cAfricaGold : cAfricaWarm);
     } else {
-      const mixVal = (Math.sin(nx * 3.5 + ny * 2.5) + 1) * 0.5;
-      tempColor.copy(mixVal > 0.5 ? cWorldSoft : cWorldDim);
+      const mixVal = (Math.sin(nx * 3.8 + ny * 2.9) + 1) * 0.5;
+      tempColor.copy(mixVal > 0.45 ? cWorldIce : cWorldSky);
     }
 
     colors.push(tempColor.r, tempColor.g, tempColor.b);
@@ -189,13 +205,6 @@ function buildDottedLandGeometry(radius: number, sampleCount = 9200): THREE.Buff
   return geo;
 }
 
-/**
- * Awwwards-grade 15,500-dot point-cloud 3D Earth Globe with:
- * - Obsidian-navy core sphere & glowing royal/sky blue atmospheric Fresnel rim
- * - Crisp glowing continent point cloud
- * - Animated luminous 3D great-circle route arcs & multi-trail cargo beacons
- * - Interactive clickable hub markers with floating telemetry badges
- */
 export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
   hubs,
   selectedHubId,
@@ -211,9 +220,8 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
   const trailRefs = useRef<(THREE.Mesh | null)[]>([]);
   const ringRefs = useRef<(THREE.Mesh | null)[]>([]);
 
-  const landPointsGeo = useMemo(() => buildDottedLandGeometry(radius, 9200), [radius]);
+  const landPointsGeo = useMemo(() => buildDottedLandGeometry(radius, 10500), [radius]);
 
-  // Subtle ambient starfield/dust around globe
   const starGeo = useMemo(() => {
     const pts: number[] = [];
     for (let i = 0; i < 240; i++) {
@@ -251,29 +259,29 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
           .add(end)
           .multiplyScalar(0.5)
           .normalize()
-          .multiplyScalar(radius + Math.min(1.18, 0.3 + distance * 0.24));
+          .multiplyScalar(radius + Math.min(1.25, 0.32 + distance * 0.26));
 
         const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
         const tubeGeo = new THREE.TubeGeometry(
           curve,
           56,
-          pair.mode === 'air' ? 0.009 : 0.011,
+          pair.priorityAfrica ? 0.013 : pair.mode === 'air' ? 0.009 : 0.0105,
           8,
           false
         );
         return {
           id: `${pair.from}-${pair.to}`,
           mode: pair.mode,
+          priorityAfrica: Boolean(pair.priorityAfrica),
           curve,
           tubeGeo,
-          phaseOffset: (idx * 0.19) % 1,
-          speed: pair.mode === 'air' ? 0.24 : 0.13,
+          phaseOffset: (idx * 0.17) % 1,
+          speed: pair.mode === 'air' ? 0.24 : 0.14,
         };
       })
       .filter((r): r is NonNullable<typeof r> => r !== null);
   }, [hubMap, corridorFilter, radius]);
 
-  // Dramatic dual-layer Fresnel atmospheric rim shader (deep royal blue + electric sky blue edge)
   const atmosphereMat = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
@@ -304,7 +312,6 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
     });
   }, []);
 
-  // Front inner rim sheen on the dark core sphere
   const coreRimMat = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
@@ -335,8 +342,8 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
     const t = state.clock.getElapsedTime();
 
     if (!reducedMotion && globeGroupRef.current) {
-      // Gentle oscillating focus around Africa so the continent always stays prominent
-      globeGroupRef.current.rotation.y = -1.92 + Math.sin(t * 0.18) * 0.38;
+      // Smooth continuous 360° global rotation showcasing Europe, Asia, Americas, Middle East & Africa
+      globeGroupRef.current.rotation.y += Math.min(delta, 0.05) * 0.14;
     }
 
     routes.forEach((route, idx) => {
@@ -355,7 +362,7 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
     if (!reducedMotion) {
       ringRefs.current.forEach((ring, idx) => {
         if (!ring) return;
-        const pulse = 1 + Math.sin(t * 2.8 + idx) * 0.3;
+        const pulse = 1 + Math.sin(t * 2.8 + idx) * 0.28;
         ring.scale.set(pulse, pulse, 1);
       });
     }
@@ -373,7 +380,6 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
         />
       )}
 
-      {/* Subtle Ambient Dust */}
       <points geometry={starGeo}>
         <pointsMaterial
           color="#38BDF8"
@@ -384,20 +390,20 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
         />
       </points>
 
-      <group ref={globeGroupRef} rotation={[0.08, -1.92, 0.02]}>
+      <group ref={globeGroupRef} rotation={[0.16, -2.02, 0.02]}>
         {/* Obsidian-Navy Fresnel Core Sphere */}
         <mesh material={coreRimMat}>
           <sphereGeometry args={[radius, 64, 64]} />
         </mesh>
 
-        {/* 15,500-Dot High-Resolution Continent Point Cloud */}
+        {/* Global High-Resolution Continent Point Cloud */}
         <points geometry={landPointsGeo}>
           <pointsMaterial
             vertexColors
             size={0.028}
             sizeAttenuation
             transparent
-            opacity={0.92}
+            opacity={0.94}
             depthWrite={false}
           />
         </points>
@@ -407,44 +413,65 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
           <sphereGeometry args={[radius * 1.15, 56, 56]} />
         </mesh>
 
-        {/* Glowing Great-Circle Route Arcs + Dual-Pulse Cargo Beacons */}
-        {routes.map((route, idx) => (
-          <group key={route.id}>
-            <mesh geometry={route.tubeGeo}>
-              <meshBasicMaterial
-                color={route.mode === 'air' ? '#38BDF8' : '#0057FF'}
-                transparent
-                opacity={route.mode === 'air' ? 0.78 : 0.62}
-              />
-            </mesh>
-            <mesh
-              ref={(el) => {
-                particleRefs.current[idx] = el;
-              }}
-            >
-              <sphereGeometry args={[0.042, 12, 12]} />
-              <meshBasicMaterial color="#FFFFFF" />
-            </mesh>
-            <mesh
-              ref={(el) => {
-                trailRefs.current[idx] = el;
-              }}
-            >
-              <sphereGeometry args={[0.024, 10, 10]} />
-              <meshBasicMaterial color="#38BDF8" transparent opacity={0.7} />
-            </mesh>
-          </group>
-        ))}
+        {/* Global Blue Arcs + Distinct Amber-Gold Priority Africa Transfer Arcs */}
+        {routes.map((route, idx) => {
+          const arcColor = route.priorityAfrica
+            ? route.mode === 'air'
+              ? '#FBBF24'
+              : '#F59E0B'
+            : route.mode === 'air'
+              ? '#38BDF8'
+              : '#0057FF';
+          const trailColor = route.priorityAfrica ? '#FDE68A' : '#38BDF8';
 
-        {/* Interactive Hub Pins + Origin Emphasis for Turkey */}
+          return (
+            <group key={route.id}>
+              <mesh geometry={route.tubeGeo}>
+                <meshBasicMaterial
+                  color={arcColor}
+                  transparent
+                  opacity={route.priorityAfrica ? 0.92 : 0.72}
+                />
+              </mesh>
+              <mesh
+                ref={(el) => {
+                  particleRefs.current[idx] = el;
+                }}
+              >
+                <sphereGeometry args={[route.priorityAfrica ? 0.048 : 0.038, 12, 12]} />
+                <meshBasicMaterial color={route.priorityAfrica ? '#FEF08A' : '#FFFFFF'} />
+              </mesh>
+              <mesh
+                ref={(el) => {
+                  trailRefs.current[idx] = el;
+                }}
+              >
+                <sphereGeometry args={[0.024, 10, 10]} />
+                <meshBasicMaterial color={trailColor} transparent opacity={0.75} />
+              </mesh>
+            </group>
+          );
+        })}
+
+        {/* Interactive Hub Pins (White Origin Turkey, Amber-Gold Africa Hubs, Sky-Blue Global Hubs) */}
         {Array.from(hubMap.values()).map(({ hub, position }, idx) => {
           const isSelected = hub.id === selectedHubId;
           const isOrigin = hub.id === 'turkey-med';
+          const isAfrica = AFRICA_HUB_IDS.has(hub.id);
           const normal = position.clone().normalize();
           const quat = new THREE.Quaternion().setFromUnitVectors(
             new THREE.Vector3(0, 0, 1),
             normal
           );
+
+          const pinColor = isOrigin || isSelected ? '#FFFFFF' : isAfrica ? '#FBBF24' : '#38BDF8';
+          const ringColor = isOrigin
+            ? '#0057FF'
+            : isSelected
+              ? '#FFFFFF'
+              : isAfrica
+                ? '#F59E0B'
+                : '#38BDF8';
 
           return (
             <group
@@ -463,20 +490,20 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
               }}
             >
               <mesh>
-                <sphereGeometry args={[isOrigin ? 0.082 : isSelected ? 0.068 : 0.046, 16, 16]} />
-                <meshBasicMaterial color={isOrigin || isSelected ? '#FFFFFF' : '#38BDF8'} />
+                <sphereGeometry args={[isOrigin ? 0.082 : isSelected ? 0.068 : 0.048, 16, 16]} />
+                <meshBasicMaterial color={pinColor} />
               </mesh>
               <mesh
                 ref={(el) => {
                   ringRefs.current[idx] = el;
                 }}
               >
-                <ringGeometry args={[isOrigin ? 0.1 : 0.085, isOrigin ? 0.145 : 0.12, 24]} />
+                <ringGeometry args={[isOrigin ? 0.1 : 0.085, isOrigin ? 0.145 : 0.125, 24]} />
                 <meshBasicMaterial
-                  color={isOrigin ? '#0057FF' : isSelected ? '#FFFFFF' : '#38BDF8'}
+                  color={ringColor}
                   side={THREE.DoubleSide}
                   transparent
-                  opacity={isOrigin || isSelected ? 0.98 : 0.55}
+                  opacity={isOrigin || isSelected || isAfrica ? 0.95 : 0.6}
                 />
               </mesh>
               {interactive && (
@@ -493,7 +520,11 @@ export const GlobalNetworkGlobe: React.FC<GlobalNetworkGlobeProps> = ({
                   style={{ pointerEvents: 'none' }}
                 >
                   <div className="whitespace-nowrap border border-oval-sky/60 bg-[#020A18]/90 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-white uppercase shadow-lg backdrop-blur-md">
-                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-oval-sky" />
+                    <span
+                      className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${
+                        isAfrica ? 'bg-amber-400' : 'bg-oval-sky'
+                      }`}
+                    />
                     {hub.name}
                   </div>
                 </Html>

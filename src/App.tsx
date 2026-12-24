@@ -37,12 +37,12 @@ const OvalGlobalApp: React.FC = () => {
           <HeroSection />
           <ScrollExperience />
           <ServiceSection onSelectServiceForQuote={setPreselectedService} />
+          <FreightCalculatorSection onTransferToQuote={setCalculatorPrefill} />
           <GlobalNetworkSection />
           <AboutSection />
           <CertificationsSection />
           <WhyChooseUsSection />
           <LogisticsProcess />
-          <FreightCalculatorSection onTransferToQuote={setCalculatorPrefill} />
           <AfricaExportFaqSection />
           <QuoteForm
             preselectedService={preselectedService}

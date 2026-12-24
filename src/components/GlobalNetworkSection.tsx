@@ -15,8 +15,15 @@ const GlobalNetworkGlobe = React.lazy(() =>
   import('../three/models/GlobalNetworkGlobe').then((m) => ({ default: m.GlobalNetworkGlobe }))
 );
 
+const AFRICA_IDS = new Set([
+  'north-africa',
+  'west-africa',
+  'east-africa',
+  'southern-africa',
+]);
+
 export const GlobalNetworkSection: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const webglSupported = useWebGLSupport();
   const { tier, dpr } = useDeviceTier();
   const reducedMotion = usePrefersReducedMotion();
@@ -126,13 +133,43 @@ export const GlobalNetworkSection: React.FC = () => {
               <WebGLFallback scene="globe" />
             )}
 
-            {/* Crisp Top-Left Selected Corridor Telemetry Pill (Never Clipped) */}
+            {/* Crisp Top-Left Selected Corridor Telemetry Pill + Global/Africa Color Legend */}
             {selectedHub && (
-              <div className="pointer-events-none absolute left-5 top-5 z-10 border border-oval-sky/40 bg-[#020A18]/85 px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-white uppercase backdrop-blur-md">
-                <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-oval-sky" />
-                {selectedHub.name}
+              <div className="pointer-events-none absolute left-5 top-5 z-10 flex flex-wrap items-center gap-2">
+                <div className="border border-oval-sky/40 bg-[#020A18]/85 px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-white uppercase backdrop-blur-md">
+                  <span
+                    className={`mr-2 inline-block h-1.5 w-1.5 rounded-full ${
+                      AFRICA_IDS.has(selectedHub.id) ? 'bg-amber-400' : 'bg-oval-sky'
+                    }`}
+                  />
+                  {selectedHub.name}
+                </div>
               </div>
             )}
+
+            {/* Dual-Color Route Legend (Global Blue vs Priority Africa Gold) */}
+            <div className="pointer-events-none absolute right-5 top-5 z-10 hidden flex-col gap-1.5 border border-white/12 bg-[#020A18]/80 px-3.5 py-2.5 font-mono text-[10px] text-blue-100/90 backdrop-blur-md sm:flex">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-oval-sky shadow-[0_0_8px_#38BDF8]" />
+                <span>
+                  {language === 'tr'
+                    ? 'Küresel Hatlar'
+                    : language === 'fr'
+                      ? 'Routes Mondiales'
+                      : 'Global Corridors'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#F59E0B]" />
+                <span className="text-amber-300">
+                  {language === 'tr'
+                    ? 'Afrika Transfer Hatları'
+                    : language === 'fr'
+                      ? 'Corridors Prioritaires Afrique'
+                      : 'Priority Africa Routes'}
+                </span>
+              </div>
+            </div>
 
             <div className="pointer-events-none absolute bottom-5 left-5 right-5 flex items-center justify-between border border-white/12 bg-[#020A18]/80 px-4 py-2.5 backdrop-blur-md">
               <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-blue-100/90 uppercase">
@@ -193,6 +230,7 @@ export const GlobalNetworkSection: React.FC = () => {
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {t.network.hubs.map((hub) => {
                   const active = hub.id === selectedHubId;
+                  const isAfrica = AFRICA_IDS.has(hub.id);
                   return (
                     <button
                       key={hub.id}
@@ -200,14 +238,24 @@ export const GlobalNetworkSection: React.FC = () => {
                       onClick={() => setSelectedHubId(hub.id)}
                       className={`focus-ring-dark flex items-center justify-between border px-3.5 py-2.5 text-left text-xs font-medium transition-all ${
                         active
-                          ? 'border-oval-sky bg-oval-royal text-white'
-                          : 'border-white/12 bg-white/[0.02] text-blue-100/80 hover:border-white/35 hover:text-white'
+                          ? isAfrica
+                            ? 'border-amber-400 bg-amber-500/20 text-white'
+                            : 'border-oval-sky bg-oval-royal text-white'
+                          : isAfrica
+                            ? 'border-amber-400/25 bg-amber-500/[0.04] text-amber-100/90 hover:border-amber-400/70 hover:text-white'
+                            : 'border-white/12 bg-white/[0.02] text-blue-100/80 hover:border-white/35 hover:text-white'
                       }`}
                     >
                       <span className="truncate">{hub.name}</span>
                       <span
                         className={`ml-2 h-1.5 w-1.5 shrink-0 rounded-full ${
-                          active ? 'bg-white' : 'bg-oval-sky/70'
+                          active
+                            ? isAfrica
+                              ? 'bg-amber-300'
+                              : 'bg-white'
+                            : isAfrica
+                              ? 'bg-amber-400'
+                              : 'bg-oval-sky/70'
                         }`}
                       />
                     </button>

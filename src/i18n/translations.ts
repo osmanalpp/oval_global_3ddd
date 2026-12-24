@@ -24,6 +24,7 @@ export interface TranslationContent {
     home: string;
     about: string;
     services: string;
+    calculator: string;
     network: string;
     contact: string;
     getQuote: string;
@@ -188,6 +189,7 @@ export interface TranslationContent {
       cargoDimensions: string;
       additionalDetails: string;
     };
+    servicePlaceholder: string;
     serviceOptions: {
       air: string;
       ocean: string;
@@ -270,9 +272,9 @@ export interface TranslationContent {
 export const translations: Record<Language, TranslationContent> = {
   en: {
     meta: {
-      title: 'OVAL GLOBAL — Africa-Focused International Air, Ocean, Road, Container & Warehousing Logistics',
+      title: 'OVAL GLOBAL — Worldwide International Air, Ocean, Road, Container & Warehousing Logistics',
       description:
-        'Seamless international air freight, ocean freight, road transportation, ISO container logistics, and intelligent warehousing focused on African trade corridors and global markets.',
+        'Turkey-origin global air freight, ocean freight, road transportation, ISO container logistics, and intelligent warehousing connecting Europe, Africa, Asia, the Middle East, and the Americas.',
     },
     loading: {
       label: 'OVAL GLOBAL',
@@ -282,6 +284,7 @@ export const translations: Record<Language, TranslationContent> = {
       home: 'Home',
       about: 'About Us',
       services: 'Services',
+      calculator: 'Calculator',
       network: 'Global Network',
       contact: 'Contact',
       getQuote: 'Get a Quote',
@@ -290,13 +293,13 @@ export const translations: Record<Language, TranslationContent> = {
       skipToContent: 'Skip to main content',
     },
     hero: {
-      eyebrow: 'FROM TURKEY TO AFRICA & THE WORLD.',
-      headlineLine1Prefix: 'From Turkey to ',
-      headlineLine1Highlight: 'Africa.',
+      eyebrow: 'GLOBAL LOGISTICS. LIMITLESS POSSIBILITIES.',
+      headlineLine1Prefix: 'Connecting the ',
+      headlineLine1Highlight: 'World.',
       headlineLine2Prefix: 'Delivering ',
       headlineLine2Highlight: 'Beyond Borders.',
       description:
-        'Turkey-origin international air freight, ocean container transportation, and export warehousing engineered for Africa-bound trade corridors and global supply chains.',
+        'Turkey-origin international air freight, ocean container transportation, road freight, and export warehousing engineered for global supply chains across Europe, Africa, Asia, the Middle East, and the Americas.',
       primaryCta: 'Get a Quote',
       secondaryCta: 'Explore Our Services',
       scrollIndicator: 'Scroll to begin the journey',
@@ -312,18 +315,18 @@ export const translations: Record<Language, TranslationContent> = {
       chapters: [
         {
           index: '01',
-          phase: 'TURKEY → AFRICA AIR CORRIDOR',
+          phase: 'GLOBAL AIR FREIGHT CORRIDOR',
           title: 'Cargo Aircraft in Flight',
           description:
-            'High-priority air cargo departs from Turkey along fast intercontinental corridors connecting directly with key African airports.',
-          telemetry: 'ORIGIN: TURKEY · AFRICA AIR CORRIDOR',
+            'High-priority air cargo departs from Turkey along fast intercontinental corridors linking major airports across Europe, Africa, Asia, the Middle East, and the Americas.',
+          telemetry: 'ORIGIN: TURKEY · GLOBAL AIR CORRIDOR',
         },
         {
           index: '02',
           phase: 'TERMINAL APPROACH',
           title: 'Approaching the Logistics Terminal',
           description:
-            'Coordinated ground handling and apron-to-gate handoffs eliminate idle time between Turkey-origin flight departures and African transit.',
+            'Coordinated ground handling and apron-to-gate handoffs eliminate idle time between origin flight departures and global transit connections.',
           telemetry: 'APPROACH VECTOR · TERMINAL GATE SYNC',
         },
         {
@@ -331,32 +334,32 @@ export const translations: Record<Language, TranslationContent> = {
           phase: 'MARITIME GATEWAY',
           title: 'Transition to International Shipping Port',
           description:
-            'Automated quay cranes and structured container yards link Turkish export ports seamlessly with deep-water maritime lanes to Africa.',
+            'Automated quay cranes and structured container yards link Turkish export ports seamlessly with deep-water maritime lanes worldwide.',
           telemetry: 'TURKEY PORT EXPORT · QUAYSIDE OPS',
         },
         {
           index: '04',
-          phase: 'TURKEY → AFRICA OCEAN FREIGHT',
+          phase: 'GLOBAL OCEAN FREIGHT',
           title: 'Container Vessel Transporting Cargo',
           description:
-            'Full Container Load (FCL) and Less than Container Load (LCL) shipments sail from Turkey toward North, West, East, and Southern African maritime gateways.',
-          telemetry: 'ORIGIN: TURKEY · AFRICA FCL / LCL',
+            'Full Container Load (FCL) and Less than Container Load (LCL) shipments sail across major international shipping lanes with end-to-end operational clarity.',
+          telemetry: 'ORIGIN: TURKEY · GLOBAL FCL / LCL',
         },
         {
           index: '05',
           phase: 'EXPORT WAREHOUSING',
           title: 'Inside the Modern Warehouse',
           description:
-            'Structured racking, export consolidation in Turkey, and controlled cargo handling prepare shipments seamlessly for African and global distribution.',
+            'Structured racking, export consolidation in Turkey, and controlled cargo handling prepare shipments seamlessly for worldwide distribution.',
           telemetry: 'CUTAWAY VIEW · EXPORT CONSOLIDATION',
         },
         {
           index: '06',
-          phase: 'TURKEY → AFRICA NETWORK',
-          title: 'Turkey-Origin Africa & Global Logistics Network',
+          phase: 'GLOBAL MULTIMODAL NETWORK',
+          title: 'Worldwide Logistics Network From Turkey',
           description:
-            'Air, ocean, container, and warehousing disciplines converge into a single coordinated supply chain architecture radiating from Turkey across Africa.',
-          telemetry: 'TURKEY → AFRICA · MULTIMODAL NETWORK',
+            'Air, ocean, road, container, and warehousing disciplines converge into one coordinated supply chain architecture spanning all continents.',
+          telemetry: 'GLOBAL · MULTIMODAL NETWORK',
         },
       ],
     },
@@ -542,91 +545,124 @@ export const translations: Record<Language, TranslationContent> = {
       },
     },
     network: {
-      eyebrow: 'TURKEY → AFRICA 3D TRADE CORRIDORS',
-      headline: 'Departing Turkey. Reaching Every Corner of Africa.',
+      eyebrow: 'INTERACTIVE 3D GLOBAL NETWORK',
+      headline: 'One Network. A World of Possibilities.',
       description:
-        'Explore how our Turkey-origin international air freight and ocean container corridors connect Turkish export gateways with North, West, East, and Southern Africa.',
-      interactionHint: 'Drag to rotate globe · Click Turkey or any African corridor node to inspect details',
-      selectHubPrompt: 'Select Turkey (origin) or an African destination corridor below.',
+        'Explore our worldwide air, ocean, and multimodal trade corridors radiating from Turkey across Europe, Asia, the Middle East, the Americas, and our priority African routes.',
+      interactionHint: 'Drag to rotate globe · Click any global or African corridor node to inspect details',
+      selectHubPrompt: 'Select Turkey (origin), a global corridor, or a highlighted Africa transfer route below.',
       corridorFilterAll: 'All Corridors',
       corridorFilterAir: 'Air Routes',
       corridorFilterOcean: 'Ocean Lanes',
       corridorLabel: 'Corridor Profile',
       modesLabel: 'Transport Modes',
-      corridorBadge: 'Trade Corridor',
+      corridorBadge: 'Global Trade Corridor',
       hubs: [
         {
           id: 'turkey-med',
-          name: 'Turkey — Primary Export Origin',
-          region: 'Origin Country (Air & Sea Gateways)',
+          name: 'Turkey — Central Origin Hub',
+          region: 'Eurasia Crossroads (Air, Sea & Road)',
           lat: 39.9,
           lon: 32.8,
           corridorType: 'multimodal',
           summary:
-            'Primary origin country for OVAL GLOBAL export operations—consolidating and dispatching air freight, FCL/LCL ocean containers, and project cargo directly to destinations across Africa.',
-          modes: ['Origin: Turkey', 'Air Freight', 'Ocean FCL / LCL', 'Export Warehousing'],
+            'Central origin and consolidation hub for OVAL GLOBAL—dispatching international air freight, FCL/LCL ocean containers, and FTL/LTL road cargo across every continent.',
+          modes: ['Origin: Turkey', 'Air Freight', 'Ocean FCL / LCL', 'Road FTL / LTL'],
+        },
+        {
+          id: 'europe',
+          name: 'Europe Trade Corridor',
+          region: 'Western & Central Europe',
+          lat: 51.9,
+          lon: 4.5,
+          corridorType: 'multimodal',
+          summary:
+            'High-frequency overland FTL/LTL trucking, short-sea container lines, and express air cargo linking Turkish manufacturing centers with European distribution hubs.',
+          modes: ['Road FTL / LTL', 'Express Air Freight', 'Short-Sea Container'],
+        },
+        {
+          id: 'middle-east',
+          name: 'Middle East & Gulf Corridor',
+          region: 'GCC & Levant Gateways',
+          lat: 25.2,
+          lon: 55.3,
+          corridorType: 'multimodal',
+          summary:
+            'Fast maritime, air, and multimodal logistics routes connecting Turkey with major Gulf and Middle Eastern commercial terminals.',
+          modes: ['Air Freight', 'Ocean FCL / LCL', 'Project Cargo'],
+        },
+        {
+          id: 'asia-pacific',
+          name: 'Asia & Far East Corridor',
+          region: 'East & South Asia',
+          lat: 31.2,
+          lon: 121.5,
+          corridorType: 'ocean',
+          summary:
+            'Long-haul container shipping and priority air cargo corridors bridging major Asian manufacturing ports and aviation hubs with Turkey and beyond.',
+          modes: ['Ocean FCL / LCL', 'International Air Cargo', 'Container Services'],
+        },
+        {
+          id: 'americas',
+          name: 'Americas Transatlantic Corridor',
+          region: 'North & South America',
+          lat: 40.7,
+          lon: -74.0,
+          corridorType: 'air',
+          summary:
+            'Transatlantic air cargo and containerized maritime links supporting commercial exports and supply chains between Turkey and the Americas.',
+          modes: ['International Air Freight', 'Ocean FCL / LCL', 'Customs Coordination'],
         },
         {
           id: 'north-africa',
-          name: 'North Africa & Maghreb Corridor',
-          region: 'North Africa (Mediterranean & Atlantic)',
+          name: 'North Africa & Maghreb (Priority)',
+          region: 'Priority Africa Transfer Corridor',
           lat: 33.6,
           lon: -7.6,
           corridorType: 'multimodal',
           summary:
-            'Short-sea maritime and express air corridor linking Turkish Mediterranean export ports with major Maghreb and North African commercial gateways.',
-          modes: ['Ocean FCL / LCL', 'Express Air Freight', 'Container Drayage'],
+            'Priority Mediterranean short-sea container and express air transfer corridor linking Turkish export gateways directly with North Africa and Maghreb ports.',
+          modes: ['Priority Africa Lane', 'Ocean FCL / LCL', 'Express Air Freight'],
         },
         {
           id: 'west-africa',
-          name: 'West Africa Atlantic Corridor',
-          region: 'West Africa (Gulf of Guinea)',
+          name: 'West Africa Atlantic (Priority)',
+          region: 'Priority Africa Transfer Corridor',
           lat: 6.4,
           lon: 3.4,
           corridorType: 'multimodal',
           summary:
-            'High-demand container and air cargo corridor supporting industrial supplies, construction materials, FMCG, and project equipment across West African ports and airports.',
-          modes: ['Container Services (20’ / 40’ HC)', 'Ocean Freight', 'Air Cargo'],
-        },
-        {
-          id: 'horn-red-sea',
-          name: 'Red Sea & Horn of Africa Gateway',
-          region: 'Northeast Africa & Red Sea',
-          lat: 11.6,
-          lon: 43.1,
-          corridorType: 'ocean',
-          summary:
-            'Strategic maritime and sea-air gateway serving Horn of Africa trade routes and inland multimodal corridors.',
-          modes: ['Ocean Freight', 'Multimodal Transit', 'Reefer & Project'],
+            'High-priority container and air cargo corridor supporting industrial supplies, construction materials, FMCG, and project equipment across West Africa.',
+          modes: ['Priority Africa Lane', '20’ / 40’ HC Containers', 'Air Cargo'],
         },
         {
           id: 'east-africa',
-          name: 'East Africa Indian Ocean Corridor',
-          region: 'East Africa',
+          name: 'East Africa & Red Sea (Priority)',
+          region: 'Priority Africa Transfer Corridor',
           lat: -4.0,
           lon: 39.7,
           corridorType: 'multimodal',
           summary:
-            'East African deep-water port and aviation corridor connecting coastal maritime terminals with fast-growing regional commercial centers.',
-          modes: ['Ocean FCL / LCL', 'Air Freight', 'Container Handling'],
+            'Priority Red Sea and Indian Ocean maritime and aviation corridor linking coastal East African gateways with fast-growing inland markets.',
+          modes: ['Priority Africa Lane', 'Ocean FCL / LCL', 'Air Freight'],
         },
         {
           id: 'southern-africa',
-          name: 'Southern Africa Maritime Corridor',
-          region: 'Southern Africa',
+          name: 'Southern Africa Maritime (Priority)',
+          region: 'Priority Africa Transfer Corridor',
           lat: -29.9,
           lon: 31.0,
           corridorType: 'ocean',
           summary:
-            'Long-haul maritime container and air freight corridor supporting heavy machinery, commercial distribution, and specialized container transport across Southern Africa.',
-          modes: ['Ocean Freight', '40’ HC / Flat Rack', 'Air Freight'],
+            'Priority long-haul container and air freight corridor supporting machinery, commercial distribution, and specialized container transport across Southern Africa.',
+          modes: ['Priority Africa Lane', 'Ocean Freight', '40’ HC / Reefer'],
         },
       ],
     },
     about: {
       eyebrow: 'ABOUT OVAL GLOBAL',
       headline: 'Built to Move Your Business Forward.',
-      lead: 'OVAL GLOBAL is a Turkey-origin international logistics partner focused on African trade corridors—delivering operational precision, transparent coordination, and dependable cargo movement across borders.',
+      lead: 'OVAL GLOBAL is a Turkey-origin global logistics partner connecting every continent—combining worldwide reach with specialized operational expertise across European, Asian, Middle Eastern, American, and priority African trade corridors.',
       bodyPrimary:
         'Modern supply chains demand more than point-to-point transport. They require a logistics architecture where air freight speed, ocean freight scale, and structured warehousing operate in complete alignment.',
       bodySecondary:
@@ -781,12 +817,13 @@ export const translations: Record<Language, TranslationContent> = {
         email: 'alex.morgan@company.com',
         phone: '+1 (555) 014-8920',
         origin: 'Turkey — City, Port, or Airport (e.g., Istanbul / Mersin / Izmir)',
-        destination: 'African Destination (e.g., Lagos, Mombasa, Casablanca, Durban)',
+        destination: 'Global Destination (e.g., Rotterdam, Lagos, Dubai, New York, Shanghai)',
         cargoWeight: 'e.g., 1,250 kg',
         cargoDimensions: 'e.g., 120 × 80 × 100 cm (4 pallets)',
         additionalDetails:
           'Incoterms, target readiness date, special handling, or storage requirements...',
       },
+      servicePlaceholder: 'Select a service type...',
       serviceOptions: {
         air: 'Air Freight',
         ocean: 'Ocean Freight',
@@ -802,7 +839,7 @@ export const translations: Record<Language, TranslationContent> = {
         invalidEmail: 'Please enter a valid email address.',
         invalidPhone: 'Please enter a valid phone number.',
         fixErrors: 'Please review the highlighted fields before continuing.',
-        requiredNote: '* Required fields (Full Name & Email only)',
+        requiredNote: '* Required fields (Full Name, Email & Service Type)',
         cooldownError:
           'To prevent duplicate spam requests, please wait {seconds}s before submitting another quote.',
         hourlyLimitError:
@@ -840,7 +877,7 @@ export const translations: Record<Language, TranslationContent> = {
     },
     footer: {
       intro:
-        'OVAL GLOBAL delivers structured Turkey-origin international air freight, ocean container transportation, and modern warehousing solutions built for Africa and global commerce.',
+        'OVAL GLOBAL delivers structured Turkey-origin international air freight, ocean container transportation, road freight, and modern warehousing solutions built for global commerce across all continents.',
       navigationTitle: 'Navigation',
       servicesTitle: 'Services',
       contactTitle: 'Contact & Headquarters',
@@ -905,9 +942,9 @@ export const translations: Record<Language, TranslationContent> = {
   },
   tr: {
     meta: {
-      title: 'OVAL GLOBAL — Afrika Odaklı Uluslararası Hava, Deniz, Karayolu, Konteyner ve Depolama Lojistiği',
+      title: 'OVAL GLOBAL LOJİSTİK — Küresel Hava, Deniz, Karayolu, Konteyner ve Depolama Çözümleri',
       description:
-        'Afrika kıtası odaklı ticaret koridorlarında uluslararası hava kargo, denizyolu, karayolu taşımacılığı, konteyner hizmetleri ve akıllı depolama çözümleri.',
+        'Türkiye merkezli uluslararası hava kargo, denizyolu, karayolu, ISO konteyner taşımacılığı ve modern depolama çözümleriyle tüm dünyaya kesintisiz lojistik.',
     },
     loading: {
       label: 'OVAL GLOBAL',
@@ -917,6 +954,7 @@ export const translations: Record<Language, TranslationContent> = {
       home: 'Ana Sayfa',
       about: 'Hakkımızda',
       services: 'Hizmetler',
+      calculator: 'Hesaplama',
       network: 'Küresel Ağ',
       contact: 'İletişim',
       getQuote: 'Teklif Al',
@@ -925,13 +963,13 @@ export const translations: Record<Language, TranslationContent> = {
       skipToContent: 'Ana içeriğe geç',
     },
     hero: {
-      eyebrow: 'TÜRKİYE’DEN AFRİKA’YA VE DÜNYAYA.',
-      headlineLine1Prefix: 'Türkiye’den ',
-      headlineLine1Highlight: 'Afrika’ya.',
+      eyebrow: 'KÜRESEL LOJİSTİK. SINIRSIZ BAĞLANTI.',
+      headlineLine1Prefix: 'Dünyayı Birbirine ',
+      headlineLine1Highlight: 'Bağlıyoruz.',
       headlineLine2Prefix: 'Sınırların Ötesine ',
       headlineLine2Highlight: 'Teslim Ediyoruz.',
       description:
-        'Türkiye çıkışlı uluslararası hava kargo, denizyolu konteyner taşımacılığı ve ihracat depolama çözümleriyle başta Afrika kıtası olmak üzere dünyaya kesintisiz lojistik.',
+        'Türkiye merkezli uluslararası hava kargo, denizyolu konteyner taşımacılığı, karayolu ve ihracat depolama çözümleriyle Avrupa, Afrika, Asya, Orta Doğu ve Amerika’ya kesintisiz lojistik.',
       primaryCta: 'Teklif Al',
       secondaryCta: 'Hizmetlerimizi Keşfet',
       scrollIndicator: 'Yolculuğu başlatmak için kaydırın',
@@ -947,18 +985,18 @@ export const translations: Record<Language, TranslationContent> = {
       chapters: [
         {
           index: '01',
-          phase: 'TÜRKİYE → AFRİKA HAVA KARGO',
+          phase: 'KÜRESEL HAVA KARGO KORİDORU',
           title: 'Uçuş Halindeki Kargo Uçağı',
           description:
-            'Türkiye çıkışlı zaman kritik hava kargo gönderileri, doğrudan Afrika’nın başlıca havalimanlarına uzanan hızlı hatlarda ilerler.',
-          telemetry: 'ÇIKIŞ: TÜRKİYE · AFRİKA HAVA KORİDORU',
+            'Türkiye çıkışlı zaman kritik hava kargo gönderileri; Avrupa, Afrika, Asya, Orta Doğu ve Amerika’nın başlıca havalimanlarına uzanan hızlı hatlarda ilerler.',
+          telemetry: 'ÇIKIŞ: TÜRKİYE · KÜRESEL HAVA KORİDORU',
         },
         {
           index: '02',
           phase: 'TERMİNAL YAKLAŞMASI',
           title: 'Lojistik Terminaline Yaklaşım',
           description:
-            'Koordineli yer hizmetleri ve apron-kapı geçişleri, Türkiye çıkışlı uçuşlarla Afrika içi aktarma arasındaki bekleme süresini ortadan kaldırır.',
+            'Koordineli yer hizmetleri ve apron-kapı geçişleri, çıkış uçuşlarıyla uluslararası aktarmalar arasındaki bekleme süresini ortadan kaldırır.',
           telemetry: 'YAKLAŞMA VEKTÖRÜ · TERMİNAL SENKRONU',
         },
         {
@@ -966,32 +1004,32 @@ export const translations: Record<Language, TranslationContent> = {
           phase: 'DENİZ LİMANI GEÇİŞİ',
           title: 'Uluslararası Limana Entegrasyon',
           description:
-            'Rıhtım vinçleri ve düzenli konteyner sahaları, Türkiye ihracat limanlarını Afrika’ya uzanan derin su deniz hatlarıyla kusursuzca bağlar.',
+            'Rıhtım vinçleri ve düzenli konteyner sahaları, Türkiye ihracat limanlarını tüm dünyaya uzanan derin su deniz hatlarıyla kusursuzca bağlar.',
           telemetry: 'TÜRKİYE LİMAN ÇIKIŞI · RIHTIM OPERASYONU',
         },
         {
           index: '04',
-          phase: 'TÜRKİYE → AFRİKA DENİZYOLU',
+          phase: 'KÜRESEL DENİZYOLU TAŞIMACILIĞI',
           title: 'Konteyner Gemisi ile Deniz Taşıması',
           description:
-            'Türkiye’den yüklenen Komple (FCL) ve Parsiyel (LCL) konteynerler Kuzey, Batı, Doğu ve Güney Afrika limanlarına uçtan uca görünürlükle ulaşır.',
-          telemetry: 'ÇIKIŞ: TÜRKİYE · AFRİKA FCL / LCL',
+            'Türkiye’den yüklenen Komple (FCL) ve Parsiyel (LCL) konteynerler, dünyanın tüm ana ticaret limanlarına uçtan uca görünürlükle ulaşır.',
+          telemetry: 'ÇIKIŞ: TÜRKİYE · KÜRESEL FCL / LCL',
         },
         {
           index: '05',
           phase: 'İHRACAT DEPOLAMA',
           title: 'Modern Depo İç Yapısı',
           description:
-            'Düzenli raf sistemleri, Türkiye’de ihracat konsolidasyonu ve kontrollü yük elleçleme süreçleri Afrika gönderilerinizi sevkiyata hazırlar.',
+            'Düzenli raf sistemleri, Türkiye’de ihracat konsolidasyonu ve kontrollü yük elleçleme süreçleri küresel gönderilerinizi sevkiyata hazırlar.',
           telemetry: 'MİMARİ KESİT · İHRACAT KONSOLİDASYONU',
         },
         {
           index: '06',
-          phase: 'TÜRKİYE → AFRİKA AĞI',
-          title: 'Türkiye Çıkışlı Afrika ve Küresel Lojistik Ağı',
+          phase: 'KÜRESEL MULTİMODAL AĞ',
+          title: 'Türkiye Merkezli Küresel Lojistik Ağı',
           description:
-            'Hava, deniz, konteyner ve depolama disiplinleri, Türkiye’den çıkıp tüm Afrika kıtasına yayılan tek bir koordineli tedarik zinciri mimarisinde birleşir.',
-          telemetry: 'TÜRKİYE → AFRİKA · MULTİMODAL AĞ',
+            'Hava, deniz, karayolu, konteyner ve depolama disiplinleri, Türkiye’den tüm kıtalara yayılan tek bir koordineli tedarik zincirinde birleşir.',
+          telemetry: 'KÜRESEL · MULTİMODAL AĞ',
         },
       ],
     },
@@ -1177,91 +1215,124 @@ export const translations: Record<Language, TranslationContent> = {
       },
     },
     network: {
-      eyebrow: 'TÜRKİYE → AFRİKA 3B TİCARET KORİDORLARI',
-      headline: 'Türkiye’den Çıkıyor, Afrika’nın Her Köşesine Ulaşıyoruz.',
+      eyebrow: 'ETKİLEŞİMLİ 3B KÜRESEL LOJİSTİK AĞI',
+      headline: 'Tek Bir Ağ. Sınırsız Küresel Olanaklar.',
       description:
-        'Türkiye çıkışlı uluslararası hava kargo hatlarımızın ve denizyolu konteyner rotalarımızın Kuzey, Batı, Doğu ve Güney Afrika’ya nasıl bağlandığını 3B küre üzerinde keşfedin.',
-      interactionHint: 'Küreyi döndürmek için sürükleyin · Türkiye veya herhangi bir Afrika koridor noktasına tıklayın',
-      selectHubPrompt: '3B küre üzerinden veya aşağıdaki listeden Türkiye (çıkış) ya da bir Afrika varış koridoru seçin.',
+        'Türkiye merkezli uluslararası hava kargo, denizyolu konteyner ve intermodal hatlarımızın Avrupa, Asya, Orta Doğu, Amerika ve öncelikli Afrika transfer koridorlarına nasıl bağlandığını 3B dünya küresi üzerinde keşfedin.',
+      interactionHint: 'Küreyi döndürmek için sürükleyin · Herhangi bir küresel veya Afrika koridor noktasına tıklayın',
+      selectHubPrompt: '3B küre üzerinden veya aşağıdan Türkiye (merkez), küresel bir bölge ya da altın vurgulu Afrika transfer hattını seçin.',
       corridorFilterAll: 'Tüm Koridorlar',
       corridorFilterAir: 'Hava Hatları',
       corridorFilterOcean: 'Deniz Hatları',
       corridorLabel: 'Koridor Profili',
       modesLabel: 'Taşıma Modları',
-      corridorBadge: 'Ticaret Koridoru',
+      corridorBadge: 'Küresel Ticaret Koridoru',
       hubs: [
         {
           id: 'turkey-med',
-          name: 'Türkiye — Ana Çıkış Ülkesi',
-          region: 'Çıkış Ülkesi (Hava ve Deniz Kapıları)',
+          name: 'Türkiye — Ana Çıkış Merkezi',
+          region: 'Avrasya Kavşağı (Hava, Deniz ve Kara)',
           lat: 39.9,
           lon: 32.8,
           corridorType: 'multimodal',
           summary:
-            'OVAL GLOBAL ihracat operasyonlarının ana çıkış ülkesi. Türkiye’den hava kargo, FCL/LCL konteyner ve proje yükleri doğrudan Afrika kıtasına sevk edilir.',
-          modes: ['Çıkış: Türkiye', 'Hava Kargo', 'Denizyolu FCL / LCL', 'İhracat Depolama'],
+            'OVAL GLOBAL uluslararası operasyonlarının merkezi. Türkiye’den hava kargo, FCL/LCL konteyner ve FTL/LTL karayolu yükleri dünyanın tüm kıtalarına sevk edilir.',
+          modes: ['Çıkış: Türkiye', 'Hava Kargo', 'Denizyolu FCL / LCL', 'Karayolu FTL / LTL'],
+        },
+        {
+          id: 'europe',
+          name: 'Avrupa Ticaret Koridoru',
+          region: 'Batı ve Orta Avrupa',
+          lat: 51.9,
+          lon: 4.5,
+          corridorType: 'multimodal',
+          summary:
+            'Türkiye üretim merkezlerini Avrupa dağıtım ağlarına bağlayan yüksek frekanslı FTL/LTL karayolu, kısa mesafe denizyolu ve ekspres hava kargo hattı.',
+          modes: ['Karayolu FTL / LTL', 'Ekspres Hava Kargo', 'Kısa Mesafe Konteyner'],
+        },
+        {
+          id: 'middle-east',
+          name: 'Orta Doğu ve Körfez Koridoru',
+          region: 'Körfez ve Levant Kapıları',
+          lat: 25.2,
+          lon: 55.3,
+          corridorType: 'multimodal',
+          summary:
+            'Türkiye’yi Körfez ve Orta Doğu’nun önde gelen liman ve hava kargo terminallerine bağlayan hızlı deniz, hava ve proje taşımacılığı hattı.',
+          modes: ['Hava Kargo', 'Denizyolu FCL / LCL', 'Proje Lojistiği'],
+        },
+        {
+          id: 'asia-pacific',
+          name: 'Asya ve Uzak Doğu Koridoru',
+          region: 'Doğu ve Güney Asya',
+          lat: 31.2,
+          lon: 121.5,
+          corridorType: 'ocean',
+          summary:
+            'Asya’nın ana sanayi limanları ve havalimanlarıyla Türkiye arasında düzenli konteyner hatları ve öncelikli hava kargo bağlantıları.',
+          modes: ['Denizyolu FCL / LCL', 'Uluslararası Hava Kargo', 'Konteyner Hizmetleri'],
+        },
+        {
+          id: 'americas',
+          name: 'Amerika Transatlantik Koridoru',
+          region: 'Kuzey ve Güney Amerika',
+          lat: 40.7,
+          lon: -74.0,
+          corridorType: 'air',
+          summary:
+            'Türkiye ile Kuzey ve Güney Amerika ticaret merkezleri arasında transatlantik hava kargo ve denizyolu konteyner taşımacılığı.',
+          modes: ['Uluslararası Hava Kargo', 'Denizyolu FCL / LCL', 'Gümrük Koordinasyonu'],
         },
         {
           id: 'north-africa',
-          name: 'Kuzey Afrika ve Mağrip Koridoru',
-          region: 'Kuzey Afrika (Akdeniz ve Atlantik)',
+          name: 'Kuzey Afrika ve Mağrip (Öncelikli)',
+          region: 'Öncelikli Afrika Transfer Koridoru',
           lat: 33.6,
           lon: -7.6,
           corridorType: 'multimodal',
           summary:
-            'Akdeniz limanlarını Mağrip ve Kuzey Afrika’nın ticaret kapılarına hızlı deniz taşımacılığı ve ekspres hava kargo ile bağlayan ticaret koridoru.',
-          modes: ['Denizyolu FCL / LCL', 'Ekspres Hava Kargo', 'Konteyner Taşıma'],
+            'Akdeniz limanlarını Mağrip ve Kuzey Afrika’nın ticaret kapılarına hızlı deniz taşımacılığı ve ekspres hava kargo ile bağlayan öncelikli transfer koridoru.',
+          modes: ['Öncelikli Afrika Hattı', 'Denizyolu FCL / LCL', 'Ekspres Hava Kargo'],
         },
         {
           id: 'west-africa',
-          name: 'Batı Afrika Atlantik Koridoru',
-          region: 'Batı Afrika (Gine Körfezi)',
+          name: 'Batı Afrika Atlantik (Öncelikli)',
+          region: 'Öncelikli Afrika Transfer Koridoru',
           lat: 6.4,
           lon: 3.4,
           corridorType: 'multimodal',
           summary:
-            'Sanayi ürünleri, inşaat malzemeleri, hızlı tüketim ve proje ekipmanları için Batı Afrika liman ve havalimanlarına uzanan yoğun lojistik koridoru.',
-          modes: ['Konteyner (20’ / 40’ HC)', 'Denizyolu', 'Hava Kargo'],
-        },
-        {
-          id: 'horn-red-sea',
-          name: 'Kızıldeniz ve Afrika Boynuzu Kapısı',
-          region: 'Kuzeydoğu Afrika ve Kızıldeniz',
-          lat: 11.6,
-          lon: 43.1,
-          corridorType: 'ocean',
-          summary:
-            'Afrika Boynuzu ticaret hatlarına ve kara içi aktarma koridorlarına hizmet veren stratejik deniz ve deniz-hava geçiş noktası.',
-          modes: ['Denizyolu', 'Multimodal Aktarma', 'Reefer ve Proje'],
+            'Sanayi ürünleri, inşaat malzemeleri, hızlı tüketim ve proje ekipmanları için Batı Afrika liman ve havalimanlarına uzanan öncelikli lojistik koridoru.',
+          modes: ['Öncelikli Afrika Hattı', '20’ / 40’ HC Konteyner', 'Hava Kargo'],
         },
         {
           id: 'east-africa',
-          name: 'Doğu Afrika Hint Okyanusu Koridoru',
-          region: 'Doğu Afrika',
+          name: 'Doğu Afrika ve Kızıldeniz (Öncelikli)',
+          region: 'Öncelikli Afrika Transfer Koridoru',
           lat: -4.0,
           lon: 39.7,
           corridorType: 'multimodal',
           summary:
-            'Doğu Afrika derin su limanlarını ve hava kargo terminallerini hızla büyüyen bölgesel ticaret merkezlerine bağlayan lojistik koridoru.',
-          modes: ['Denizyolu FCL / LCL', 'Hava Kargo', 'Konteyner Elleçleme'],
+            'Kızıldeniz ve Hint Okyanusu derin su limanları ile hava kargo terminallerini Doğu Afrika ticaret merkezlerine bağlayan öncelikli koridor.',
+          modes: ['Öncelikli Afrika Hattı', 'Denizyolu FCL / LCL', 'Hava Kargo'],
         },
         {
           id: 'southern-africa',
-          name: 'Güney Afrika Denizyolu Koridoru',
-          region: 'Güney Afrika',
+          name: 'Güney Afrika Denizyolu (Öncelikli)',
+          region: 'Öncelikli Afrika Transfer Koridoru',
           lat: -29.9,
           lon: 31.0,
           corridorType: 'ocean',
           summary:
-            'Güney Afrika pazarları için ağır makine, ticari dağıtım ve özel konteyner taşımacılığını destekleyen uzun mesafe deniz ve hava hattı.',
-          modes: ['Denizyolu', '40’ HC / Flat Rack', 'Hava Kargo'],
+            'Güney Afrika pazarları için ağır makine, ticari dağıtım ve özel konteyner taşımacılığını destekleyen öncelikli uzun mesafe hattı.',
+          modes: ['Öncelikli Afrika Hattı', 'Denizyolu', '40’ HC / Reefer'],
         },
       ],
     },
     about: {
       eyebrow: 'OVAL GLOBAL HAKKINDA',
       headline: 'İşinizi İleriye Taşımak İçin Tasarlandı.',
-      lead: 'OVAL GLOBAL; Türkiye çıkışlı ihracat gönderilerini başta Afrika kıtası olmak üzere uluslararası pazarlara operasyonel hassasiyet, şeffaf koordinasyon ve güvenilir teslimatla ulaştıran lojistik çözüm ortağıdır.',
+      lead: 'OVAL GLOBAL; Türkiye merkezli küresel lojistik çözüm ortağı olarak Avrupa, Asya, Orta Doğu, Amerika ve öncelikli Afrika koridorlarında operasyonel hassasiyet ve güvenilir teslimat sunar.',
       bodyPrimary:
         'Modern tedarik zincirleri yalnızca bir noktadan diğerine taşımadan fazlasını gerektirir. Hava kargo hızının, denizyolu ölçeğinin ve düzenli depolamanın tam uyum içinde çalıştığı bir lojistik mimari ister.',
       bodySecondary:
@@ -1416,12 +1487,13 @@ export const translations: Record<Language, TranslationContent> = {
         email: 'deniz.yilmaz@sirket.com',
         phone: '+90 (555) 014 89 20',
         origin: 'Türkiye — Şehir, Liman veya Havalimanı (ör. İstanbul / Mersin / İzmir)',
-        destination: 'Afrika Varış Noktası (ör. Lagos, Mombasa, Kazablanka, Durban)',
+        destination: 'Varış Noktası (ör. Rotterdam, Lagos, Dubai, New York, Şanghay)',
         cargoWeight: 'ör. 1.250 kg',
         cargoDimensions: 'ör. 120 × 80 × 100 cm (4 palet)',
         additionalDetails:
           'Incoterms, hedef hazır olma tarihi, özel elleçleme veya depolama talepleri...',
       },
+      servicePlaceholder: 'Hizmet türü seçiniz...',
       serviceOptions: {
         air: 'Hava Kargo',
         ocean: 'Denizyolu Taşımacılığı',
@@ -1437,7 +1509,7 @@ export const translations: Record<Language, TranslationContent> = {
         invalidEmail: 'Lütfen geçerli bir e-posta adresi girin.',
         invalidPhone: 'Lütfen geçerli bir telefon numarası girin.',
         fixErrors: 'Devam etmeden önce vurgulanan alanları kontrol edin.',
-        requiredNote: '* Zorunlu alanlar (yalnızca Ad Soyad ve E-posta)',
+        requiredNote: '* Zorunlu alanlar (Ad Soyad, E-posta ve Hizmet Türü)',
         cooldownError:
           'Tekrarlı gönderimleri önlemek için yeni bir talep göndermeden önce lütfen {seconds} saniye bekleyin.',
         hourlyLimitError:
@@ -1475,7 +1547,7 @@ export const translations: Record<Language, TranslationContent> = {
     },
     footer: {
       intro:
-        'OVAL GLOBAL; Türkiye çıkışlı uluslararası hava kargo, denizyolu konteyner taşımacılığı ve modern ihracat depolama çözümleriyle Afrika ve küresel ticarete güç verir.',
+        'OVAL GLOBAL; Türkiye merkezli uluslararası hava kargo, denizyolu, karayolu, konteyner taşımacılığı ve modern depolama çözümleriyle tüm dünyada ticarete güç verir.',
       navigationTitle: 'Gezinme',
       servicesTitle: 'Hizmetler',
       contactTitle: 'İletişim ve Merkez Ofis',
@@ -1540,9 +1612,9 @@ export const translations: Record<Language, TranslationContent> = {
   },
   fr: {
     meta: {
-      title: 'OVAL GLOBAL — Logistique Internationale Turquie → Afrique | Fret Aérien, Maritime, Routier & Entreposage',
+      title: 'OVAL GLOBAL LOJİSTİK — Logistique Mondiale | Fret Aérien, Maritime, Routier, Conteneurs & Entreposage',
       description:
-        'Solutions fluides de fret aérien, maritime, transport routier, conteneurs et entreposage au départ de la Turquie vers l’Afrique et le monde entier.',
+        'Solutions mondiales de fret aérien, maritime, routier, conteneurs ISO et entreposage au départ de la Turquie vers l’Europe, l’Afrique, l’Asie, le Moyen-Orient et les Amériques.',
     },
     loading: {
       label: 'OVAL GLOBAL',
@@ -1552,6 +1624,7 @@ export const translations: Record<Language, TranslationContent> = {
       home: 'Accueil',
       about: 'À propos',
       services: 'Services',
+      calculator: 'Calculateur',
       network: 'Réseau Global',
       contact: 'Contact',
       getQuote: 'Demander un devis',
@@ -1560,13 +1633,13 @@ export const translations: Record<Language, TranslationContent> = {
       skipToContent: 'Aller au contenu principal',
     },
     hero: {
-      eyebrow: 'DE LA TURQUIE VERS L’AFRIQUE ET LE MONDE.',
-      headlineLine1Prefix: 'De la Turquie vers ',
-      headlineLine1Highlight: 'l’Afrique.',
+      eyebrow: 'LOGISTIQUE MONDIALE. POSSIBILITÉS ILLIMITÉES.',
+      headlineLine1Prefix: 'Connecter le ',
+      headlineLine1Highlight: 'Monde.',
       headlineLine2Prefix: 'Livrer ',
       headlineLine2Highlight: 'Au-delà des Frontières.',
       description:
-        'Fret aérien international, transport maritime de conteneurs et entreposage export au départ de la Turquie, conçus pour les corridors africains et les chaînes d’approvisionnement mondiales.',
+        'Fret aérien international, transport maritime de conteneurs, transport routier et entreposage au départ de la Turquie pour les chaînes d’approvisionnement mondiales.',
       primaryCta: 'Demander un devis',
       secondaryCta: 'Découvrir nos services',
       scrollIndicator: 'Faites défiler pour lancer le parcours',
@@ -1812,91 +1885,124 @@ export const translations: Record<Language, TranslationContent> = {
       },
     },
     network: {
-      eyebrow: 'CORRIDORS 3D TURQUIE → AFRIQUE',
-      headline: 'Au Départ de la Turquie. Vers Toute l’Afrique.',
+      eyebrow: 'RÉSEAU LOGISTIQUE MONDIAL 3D',
+      headline: 'Un Réseau. Un Monde de Possibilités.',
       description:
-        'Découvrez comment nos corridors aériens et lignes maritimes de conteneurs au départ de la Turquie relient l’Afrique du Nord, de l’Ouest, de l’Est et Australe.',
-      interactionHint: 'Faites glisser pour pivoter le globe · Cliquez sur la Turquie ou un corridor africain',
-      selectHubPrompt: 'Sélectionnez la Turquie (origine) ou un corridor africain ci-dessous.',
+        'Découvrez nos corridors aériens, maritimes et multimodaux au départ de la Turquie vers l’Europe, l’Asie, le Moyen-Orient, les Amériques et nos axes prioritaires africains.',
+      interactionHint: 'Faites glisser pour pivoter le globe · Cliquez sur un corridor mondial ou africain',
+      selectHubPrompt: 'Sélectionnez la Turquie (hub central), un corridor mondial ou un axe prioritaire africain ci-dessous.',
       corridorFilterAll: 'Tous les Corridors',
       corridorFilterAir: 'Routes Aériennes',
       corridorFilterOcean: 'Lignes Maritimes',
       corridorLabel: 'Profil du Corridor',
       modesLabel: 'Modes de Transport',
-      corridorBadge: 'Corridor Commercial',
+      corridorBadge: 'Corridor Mondial',
       hubs: [
         {
           id: 'turkey-med',
-          name: 'Turquie — Pays d’Origine Principal',
-          region: 'Origine Export (Ports & Aéroports)',
+          name: 'Turquie — Hub d’Origine Central',
+          region: 'Carrefour Eurasie (Air, Mer & Route)',
           lat: 39.9,
           lon: 32.8,
           corridorType: 'multimodal',
           summary:
-            'Pays d’origine principal des opérations export OVAL GLOBAL : consolidation et expédition en fret aérien, conteneurs FCL/LCL et fret projet vers l’Afrique.',
-          modes: ['Origine : Turquie', 'Fret Aérien', 'FCL / LCL Maritime', 'Entreposage Export'],
+            'Hub central des opérations OVAL GLOBAL : consolidation et expédition en fret aérien, conteneurs FCL/LCL et routier FTL/LTL vers tous les continents.',
+          modes: ['Origine : Turquie', 'Fret Aérien', 'FCL / LCL Maritime', 'Routier FTL / LTL'],
+        },
+        {
+          id: 'europe',
+          name: 'Corridor Commercial Europe',
+          region: 'Europe Occidentale & Centrale',
+          lat: 51.9,
+          lon: 4.5,
+          corridorType: 'multimodal',
+          summary:
+            'Liaisons routières FTL/LTL, lignes maritimes courtes et fret aérien express reliant les centres industriels turcs aux hubs européens.',
+          modes: ['Routier FTL / LTL', 'Fret Aérien Express', 'Conteneur Maritime'],
+        },
+        {
+          id: 'middle-east',
+          name: 'Corridor Moyen-Orient & Golfe',
+          region: 'Golfe & Levant',
+          lat: 25.2,
+          lon: 55.3,
+          corridorType: 'multimodal',
+          summary:
+            'Routes maritimes, aériennes et multimodales rapides reliant la Turquie aux grands terminaux commerciaux du Golfe et du Moyen-Orient.',
+          modes: ['Fret Aérien', 'Maritime FCL / LCL', 'Fret Projet'],
+        },
+        {
+          id: 'asia-pacific',
+          name: 'Corridor Asie & Extrême-Orient',
+          region: 'Asie de l’Est & du Sud',
+          lat: 31.2,
+          lon: 121.5,
+          corridorType: 'ocean',
+          summary:
+            'Lignes maritimes conteneurisées long-courriers et fret aérien prioritaire reliant les grands ports asiatiques à la Turquie et au monde.',
+          modes: ['Maritime FCL / LCL', 'Fret Aérien International', 'Services Conteneurs'],
+        },
+        {
+          id: 'americas',
+          name: 'Corridor Transatlantique Amériques',
+          region: 'Amérique du Nord & du Sud',
+          lat: 40.7,
+          lon: -74.0,
+          corridorType: 'air',
+          summary:
+            'Liaisons aériennes et maritimes transatlantiques accompagnant les flux commerciaux entre la Turquie et le continent américain.',
+          modes: ['Fret Aérien International', 'Maritime FCL / LCL', 'Coordination Douanière'],
         },
         {
           id: 'north-africa',
-          name: 'Corridor Afrique du Nord & Maghreb',
-          region: 'Afrique du Nord (Méditerranée & Atlantique)',
+          name: 'Afrique du Nord & Maghreb (Prioritaire)',
+          region: 'Corridor Prioritaire Afrique',
           lat: 33.6,
           lon: -7.6,
           corridorType: 'multimodal',
           summary:
-            'Corridor maritime courte distance et fret aérien express reliant les ports turcs aux grandes places commerciales du Maghreb et d’Afrique du Nord.',
-          modes: ['Maritime FCL / LCL', 'Fret Aérien Express', 'Traction Conteneur'],
+            'Corridor maritime méditerranéen et aérien express reliant directement les ports turcs aux places commerciales du Maghreb.',
+          modes: ['Axe Prioritaire Afrique', 'Maritime FCL / LCL', 'Fret Aérien Express'],
         },
         {
           id: 'west-africa',
-          name: 'Corridor Atlantique Afrique de l’Ouest',
-          region: 'Afrique de l’Ouest (Golfe de Guinée)',
+          name: 'Afrique de l’Ouest Atlantique (Prioritaire)',
+          region: 'Corridor Prioritaire Afrique',
           lat: 6.4,
           lon: 3.4,
           corridorType: 'multimodal',
           summary:
-            'Corridor majeur de conteneurs et fret aérien desservant les ports et aéroports d’Afrique de l’Ouest pour l’industrie, la construction et le commerce.',
-          modes: ['Conteneurs (20’ / 40’ HC)', 'Fret Maritime', 'Fret Aérien'],
-        },
-        {
-          id: 'horn-red-sea',
-          name: 'Portail Mer Rouge & Corne de l’Afrique',
-          region: 'Afrique du Nord-Est & Mer Rouge',
-          lat: 11.6,
-          lon: 43.1,
-          corridorType: 'ocean',
-          summary:
-            'Passerelle maritime et mer-air stratégique reliant les routes de la Corne de l’Afrique aux corridors terrestres régionaux.',
-          modes: ['Fret Maritime', 'Transit Multimodal', 'Reefer & Projet'],
+            'Corridor prioritaire conteneurs et aérien desservant les ports et aéroports d’Afrique de l’Ouest pour l’industrie et le commerce.',
+          modes: ['Axe Prioritaire Afrique', 'Conteneurs 20’ / 40’ HC', 'Fret Aérien'],
         },
         {
           id: 'east-africa',
-          name: 'Corridor Océan Indien Afrique de l’Est',
-          region: 'Afrique de l’Est',
+          name: 'Afrique de l’Est & Mer Rouge (Prioritaire)',
+          region: 'Corridor Prioritaire Afrique',
           lat: -4.0,
           lon: 39.7,
           corridorType: 'multimodal',
           summary:
-            'Corridor portuaire en eau profonde et aérien reliant les terminaux côtiers d’Afrique de l’Est aux pôles économiques intérieurs.',
-          modes: ['Maritime FCL / LCL', 'Fret Aérien', 'Manutention Conteneur'],
+            'Corridor prioritaire Mer Rouge et Océan Indien reliant les terminaux côtiers d’Afrique de l’Est aux pôles économiques intérieurs.',
+          modes: ['Axe Prioritaire Afrique', 'Maritime FCL / LCL', 'Fret Aérien'],
         },
         {
           id: 'southern-africa',
-          name: 'Corridor Maritime Afrique Australe',
-          region: 'Afrique Australe',
+          name: 'Afrique Australe Maritime (Prioritaire)',
+          region: 'Corridor Prioritaire Afrique',
           lat: -29.9,
           lon: 31.0,
           corridorType: 'ocean',
           summary:
-            'Corridor long-courrier maritime et aérien dédié aux équipements lourds, à la distribution commerciale et aux conteneurs spéciaux.',
-          modes: ['Fret Maritime', '40’ HC / Flat Rack', 'Fret Aérien'],
+            'Corridor prioritaire long-courrier dédié aux équipements industriels, à la distribution et aux conteneurs spéciaux vers l’Afrique Australe.',
+          modes: ['Axe Prioritaire Afrique', 'Fret Maritime', '40’ HC / Reefer'],
         },
       ],
     },
     about: {
       eyebrow: 'À PROPOS D’OVAL GLOBAL',
       headline: 'Conçu Pour Faire Avancer Votre Entreprise.',
-      lead: 'OVAL GLOBAL est un partenaire logistique international basé en Turquie, spécialisé sur les corridors africains avec une exécution précise, transparente et fiable.',
+      lead: 'OVAL GLOBAL est un partenaire logistique mondial basé en Turquie reliant tous les continents — conjuguant portée internationale et expertise dédiée sur l’Europe, l’Asie, le Moyen-Orient, les Amériques et nos axes prioritaires africains.',
       bodyPrimary:
         'Les chaînes d’approvisionnement modernes exigent bien plus qu’un simple transport : elles nécessitent une architecture où fret aérien, fret maritime, gestion de conteneurs et entreposage agissent en parfaite harmonie.',
       bodySecondary:
@@ -2051,12 +2157,13 @@ export const translations: Record<Language, TranslationContent> = {
         email: 'camille.laurent@entreprise.com',
         phone: '+33 6 00 00 00 00',
         origin: 'Turquie — Ville, Port ou Aéroport (ex. Istanbul / Mersin / Izmir)',
-        destination: 'Destination Africaine (ex. Abidjan, Dakar, Casablanca, Lagos)',
+        destination: 'Destination Mondiale (ex. Rotterdam, Abidjan, Dubaï, New York, Shanghai)',
         cargoWeight: 'ex. 1 250 kg',
         cargoDimensions: 'ex. 120 × 80 × 100 cm (4 palettes)',
         additionalDetails:
           'Incoterms, date de mise à disposition souhaitée, manutention spéciale ou besoins de stockage...',
       },
+      servicePlaceholder: 'Sélectionnez un type de service...',
       serviceOptions: {
         air: 'Fret Aérien',
         ocean: 'Fret Maritime',
@@ -2072,7 +2179,7 @@ export const translations: Record<Language, TranslationContent> = {
         invalidEmail: 'Veuillez saisir une adresse e-mail valide.',
         invalidPhone: 'Veuillez saisir un numéro de téléphone valide.',
         fixErrors: 'Veuillez vérifier les champs en surbrillance avant de continuer.',
-        requiredNote: '* Champs obligatoires (Nom Complet et E-mail uniquement)',
+        requiredNote: '* Champs obligatoires (Nom Complet, E-mail et Type de Service)',
         cooldownError:
           'Afin d’éviter les envois répétés, veuillez patienter {seconds} s avant une nouvelle demande.',
         hourlyLimitError:
@@ -2110,7 +2217,7 @@ export const translations: Record<Language, TranslationContent> = {
     },
     footer: {
       intro:
-        'OVAL GLOBAL propose au départ de la Turquie des solutions structurées de fret aérien international, transport maritime de conteneurs et entreposage moderne pour l’Afrique et le commerce mondial.',
+        'OVAL GLOBAL propose au départ de la Turquie des solutions structurées de fret aérien, maritime, routier, conteneurs et entreposage pour le commerce mondial sur tous les continents.',
       navigationTitle: 'Navigation',
       servicesTitle: 'Services',
       contactTitle: 'Contact & Siège Social',

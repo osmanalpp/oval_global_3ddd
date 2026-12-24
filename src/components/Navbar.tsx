@@ -12,9 +12,10 @@ export const Navbar: React.FC = () => {
 
   const navItems = [
     { id: 'home', label: t.nav.home, href: '#home' },
-    { id: 'about', label: t.nav.about, href: '#about' },
     { id: 'services', label: t.nav.services, href: '#services' },
+    { id: 'calculator', label: t.nav.calculator, href: '#calculator' },
     { id: 'network', label: t.nav.network, href: '#network' },
+    { id: 'about', label: t.nav.about, href: '#about' },
     { id: 'contact', label: t.nav.contact, href: '#contact' },
   ];
 
@@ -22,7 +23,7 @@ export const Navbar: React.FC = () => {
     const onScroll = () => {
       setScrolled(window.scrollY > 36);
 
-      const ids = ['home', 'services', 'network', 'about', 'quote', 'contact'];
+      const ids = ['home', 'services', 'calculator', 'network', 'about', 'quote', 'contact'];
       let current = 'home';
       for (const id of ids) {
         const el = document.getElementById(id);
@@ -65,33 +66,20 @@ export const Navbar: React.FC = () => {
             : 'border-b border-transparent bg-transparent'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 px-4 sm:h-20 sm:px-10 lg:px-14">
-          {/* Left: Official OVAL GLOBAL LOJİSTİK Brand Logo */}
-          <a
-            href="#home"
-            className="focus-ring group flex min-w-0 items-center"
-            aria-label="OVAL GLOBAL LOJİSTİK Home"
-          >
-            <img
-              src="/images/oval-logo.jpg"
-              alt="OVAL GLOBAL LOJİSTİK"
-              className="h-10 w-auto max-w-[165px] object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.02] sm:h-12 sm:max-w-[215px]"
-            />
-          </a>
-
-          {/* Center: Swiss Editorial Navigation Links with Sweep Underlines */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-9 lg:flex">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-end gap-4 px-4 sm:h-20 sm:px-10 lg:justify-between lg:px-14">
+          {/* Left / Main: Minimal Swiss Editorial Navigation Bar (No Left Logo) */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex xl:gap-9">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
                   key={item.id}
                   href={item.href}
-                  className={`focus-ring hover-sweep relative py-1 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors ${
-                    isActive ? 'text-oval-royal' : 'text-oval-navy/80 hover:text-oval-royal'
+                  className={`focus-ring hover-sweep relative inline-flex items-center py-1 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors ${
+                    isActive ? 'text-oval-royal' : 'text-oval-navy/85 hover:text-oval-royal'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-dot"
@@ -127,7 +115,11 @@ export const Navbar: React.FC = () => {
               aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
               className="focus-ring flex h-9 w-9 items-center justify-center rounded-full border border-oval-navy/15 bg-white text-oval-navy sm:h-10 sm:w-10"
             >
-              {mobileOpen ? <X className="h-4 w-4 sm:h-5 sm:w-5" /> : <Menu className="h-4 w-4 sm:h-5 sm:w-5" />}
+              {mobileOpen ? (
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
+              ) : (
+                <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
+              )}
             </button>
           </div>
         </div>
@@ -154,11 +146,11 @@ export const Navbar: React.FC = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.05 }}
                   onClick={() => setMobileOpen(false)}
-                  className={`focus-ring py-4 font-display text-2xl font-bold tracking-tight ${
+                  className={`focus-ring flex items-center py-4 font-display text-2xl font-bold tracking-tight ${
                     activeSection === item.id ? 'text-oval-royal' : 'text-oval-navy'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
                 </motion.a>
               ))}
             </nav>

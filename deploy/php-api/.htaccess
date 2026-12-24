@@ -1,0 +1,23 @@
+# Block direct web access to internal PHP libraries, credentials, and rate-limit storage
+<FilesMatch "^(config|security|smtp)\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^storage/ - [F,L]
+  RewriteRule ^quote-challenge/?$ quote-challenge.php [L,QSA]
+  RewriteRule ^quote/?$ quote.php [L,QSA]
+  RewriteRule ^health/?$ health.php [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  Header set Pragma "no-cache"
+</IfModule>

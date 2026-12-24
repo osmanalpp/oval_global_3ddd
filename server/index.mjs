@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +23,13 @@ const CORS_ORIGINS = (process.env.CORS_ORIGIN || '')
   .map((o) => o.trim())
   .filter(Boolean);
 
+// Self-hosted HMAC signing secret for single-use anti-bot challenges (no third-party account needed)
+const CHALLENGE_SECRET =
+  (process.env.CHALLENGE_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
+const POW_DIFFICULTY = 3; // 3 leading hex zeros (~4096 SHA-256 hashes, ~15-35ms in browser)
+const CHALLENGE_MIN_AGE_MS = 3 * 1000; // Minimum 3s human fill time (verified server-side)
+const CHALLENGE_MAX_AGE_MS = 30 * 60 * 1000; // Challenge expires after 30 minutes
+
 const smtpConfigured = Boolean(SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASS);
 
 const transporter = smtpConfigured
@@ -39,29 +47,99 @@ const transporter = smtpConfigured
     })
   : null;
 
-// --- Server-side anti-spam & rate limiting (in-memory, zero external DB required) ---
-const RATE_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_REQUESTS_PER_WINDOW = 5;
-const IP_COOLDOWN_MS = 30 * 1000; // 30 seconds between submissions per IP
-const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_BODY_BYTES = 32 * 1024; // 32 KB
+// --- Server-side silent anti-bot, 1-minute cooldown & flood protection ---
+const COOLDOWN_MS = 60 * 1000; // Silent 1-minute cooldown per IP and per email
+const HOURLY_WINDOW_MS = 60 * 60 * 1000; // 1 hour rolling window
+const MAX_PER_HOUR_PER_ENTITY = 3; // Max 3 submissions/hour per IP or email
+const GLOBAL_MAX_PER_HOUR = 30; // Global SMTP circuit-breaker against distributed botnets
+const DUPLICATE_WINDOW_MS = 15 * 60 * 1000; // 15-minute duplicate payload lock
+const MAX_BODY_BYTES = 32 * 1024; // 32 KB max payload
 
 const ipSubmissions = new Map(); // ip -> number[]
+const emailSubmissions = new Map(); // normalized email -> number[]
 const recentFingerprints = new Map(); // fingerprint -> timestamp
+const usedChallenges = new Map(); // challenge -> usedAt timestamp
+let globalSubmissions = []; // number[]
 
 function pruneOldEntries() {
   const now = Date.now();
   for (const [ip, times] of ipSubmissions.entries()) {
-    const fresh = times.filter((ts) => now - ts < RATE_WINDOW_MS);
+    const fresh = times.filter((ts) => now - ts < HOURLY_WINDOW_MS);
     if (fresh.length === 0) ipSubmissions.delete(ip);
     else ipSubmissions.set(ip, fresh);
+  }
+  for (const [email, times] of emailSubmissions.entries()) {
+    const fresh = times.filter((ts) => now - ts < HOURLY_WINDOW_MS);
+    if (fresh.length === 0) emailSubmissions.delete(email);
+    else emailSubmissions.set(email, fresh);
   }
   for (const [fp, ts] of recentFingerprints.entries()) {
     if (now - ts > DUPLICATE_WINDOW_MS) recentFingerprints.delete(fp);
   }
+  for (const [ch, ts] of usedChallenges.entries()) {
+    if (now - ts > CHALLENGE_MAX_AGE_MS + 60_000) usedChallenges.delete(ch);
+  }
+  globalSubmissions = globalSubmissions.filter((ts) => now - ts < HOURLY_WINDOW_MS);
 }
 
 setInterval(pruneOldEntries, 5 * 60 * 1000).unref();
+
+function signChallenge(challenge, issuedAt, difficulty) {
+  return crypto
+    .createHmac('sha256', CHALLENGE_SECRET)
+    .update(`${challenge}.${issuedAt}.${difficulty}`)
+    .digest('hex');
+}
+
+function verifyChallengeToken({ challenge, issuedAt, difficulty, sig, powNonce }) {
+  if (
+    typeof challenge !== 'string' ||
+    challenge.length < 16 ||
+    challenge.length > 128 ||
+    typeof sig !== 'string' ||
+    typeof powNonce !== 'string' ||
+    powNonce.length === 0 ||
+    powNonce.length > 32
+  ) {
+    return { valid: false, reason: 'invalid_challenge' };
+  }
+
+  const issuedMs = Number(issuedAt);
+  const diff = Number(difficulty);
+  if (!Number.isFinite(issuedMs) || diff !== POW_DIFFICULTY) {
+    return { valid: false, reason: 'invalid_challenge' };
+  }
+
+  const expectedSig = signChallenge(challenge, issuedMs, diff);
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return { valid: false, reason: 'invalid_signature' };
+  }
+
+  const age = Date.now() - issuedMs;
+  if (age < CHALLENGE_MIN_AGE_MS) {
+    return { valid: false, reason: 'too_fast' };
+  }
+  if (age > CHALLENGE_MAX_AGE_MS) {
+    return { valid: false, reason: 'challenge_expired' };
+  }
+
+  if (usedChallenges.has(challenge)) {
+    return { valid: false, reason: 'challenge_reused' };
+  }
+
+  const hash = crypto
+    .createHash('sha256')
+    .update(`${challenge}:${powNonce}`)
+    .digest('hex');
+
+  if (!hash.startsWith('0'.repeat(diff))) {
+    return { valid: false, reason: 'invalid_pow' };
+  }
+
+  return { valid: true };
+}
 
 function getClientIp(req) {
   const xff = req.headers['x-forwarded-for'];
@@ -86,6 +164,11 @@ function cleanMultiLine(value, maxLen) {
     .slice(0, maxLen);
 }
 
+function countUrls(text) {
+  const matches = String(text || '').match(/(?:https?:\/\/|www\.)\S+/gi);
+  return matches ? matches.length : 0;
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -107,7 +190,10 @@ function setCorsHeaders(req, res) {
 
 function sendJson(req, res, statusCode, body) {
   setCorsHeaders(req, res);
-  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
   res.end(JSON.stringify(body));
 }
 
@@ -140,7 +226,7 @@ const SERVICE_LABELS_TR = {
   'Air Freight': 'Uluslararası Hava Kargo',
   'Ocean Freight': 'Denizyolu Taşımacılığı (FCL / LCL)',
   'Road Freight': 'Karayolu Taşımacılığı (FTL / LTL)',
-  'Container Services': 'Konteyner Hizmetleri (20\' / 40\' / HC / Reefer)',
+  'Container Services': "Konteyner Hizmetleri (20' / 40' / HC / Reefer)",
   Warehousing: 'Depolama ve Dağıtım',
   'Other Logistics Services': 'Diğer Lojistik Hizmetleri',
 };
@@ -281,7 +367,24 @@ const server = http.createServer(async (req, res) => {
     sendJson(req, res, 200, {
       ok: true,
       smtpConfigured,
+      antiBot: 'self-hosted-pow-and-cooldown',
+      cooldownSeconds: COOLDOWN_MS / 1000,
       to: SMTP_TO,
+    });
+    return;
+  }
+
+  // Issues a signed, single-use anti-bot challenge token (zero third-party accounts)
+  if (pathname === '/api/quote-challenge' && req.method === 'GET') {
+    const challenge = crypto.randomBytes(16).toString('hex');
+    const issuedAt = Date.now();
+    const sig = signChallenge(challenge, issuedAt, POW_DIFFICULTY);
+    sendJson(req, res, 200, {
+      ok: true,
+      challenge,
+      issuedAt,
+      difficulty: POW_DIFFICULTY,
+      sig,
     });
     return;
   }
@@ -296,6 +399,13 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Reject cross-origin automated posts if CORS_ORIGIN is configured
+    const origin = req.headers.origin;
+    if (origin && CORS_ORIGINS.length > 0 && !CORS_ORIGINS.includes(origin)) {
+      sendJson(req, res, 403, { ok: false, error: 'forbidden_origin' });
+      return;
+    }
+
     let body;
     try {
       body = await readJsonBody(req);
@@ -305,9 +415,30 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Honeypot anti-bot trap
-    if (body.company_website && String(body.company_website).trim().length > 0) {
-      sendJson(req, res, 400, { ok: false, error: 'spam_detected' });
+    // 1. Dual invisible honeypot anti-bot trap
+    if (
+      (body.company_website && String(body.company_website).trim().length > 0) ||
+      (body.fax_number && String(body.fax_number).trim().length > 0)
+    ) {
+      sendJson(req, res, 400, { ok: false, error: 'bot_blocked' });
+      return;
+    }
+
+    // 2. Self-hosted cryptographic challenge + min fill time + silent SHA-256 Proof-of-Work
+    const challengeCheck = verifyChallengeToken({
+      challenge: body.challenge,
+      issuedAt: body.issuedAt,
+      difficulty: body.difficulty,
+      sig: body.sig,
+      powNonce: body.powNonce,
+    });
+
+    if (!challengeCheck.valid) {
+      sendJson(req, res, 400, {
+        ok: false,
+        error:
+          challengeCheck.reason === 'challenge_expired' ? 'challenge_expired' : 'bot_blocked',
+      });
       return;
     }
 
@@ -329,7 +460,6 @@ const server = http.createServer(async (req, res) => {
       sendJson(req, res, 400, {
         ok: false,
         error: 'missing_required_fields',
-        message: 'Ad Soyad, E-posta ve Hizmet Türü zorunludur.',
       });
       return;
     }
@@ -338,41 +468,50 @@ const server = http.createServer(async (req, res) => {
       sendJson(req, res, 400, {
         ok: false,
         error: 'invalid_email',
-        message: 'Geçersiz e-posta adresi.',
       });
       return;
     }
 
-    // Server-side rate limiting & duplicate suppression
+    // 3. Link-spam guard (bots commonly dump spam links into form fields)
+    const combinedText = `${data.fullName} ${data.companyName} ${data.origin} ${data.destination} ${data.additionalDetails}`;
+    if (countUrls(combinedText) > 2) {
+      sendJson(req, res, 400, { ok: false, error: 'bot_blocked' });
+      return;
+    }
+
+    // 4. Silent 1-minute cooldown & hourly caps (per IP, per email, and global flood guard)
     const now = Date.now();
     const clientIp = getClientIp(req);
-    const history = (ipSubmissions.get(clientIp) || []).filter(
-      (ts) => now - ts < RATE_WINDOW_MS
+    const normalizedEmail = data.email.toLowerCase();
+
+    const ipHistory = (ipSubmissions.get(clientIp) || []).filter(
+      (ts) => now - ts < HOURLY_WINDOW_MS
     );
+    const emailHistory = (emailSubmissions.get(normalizedEmail) || []).filter(
+      (ts) => now - ts < HOURLY_WINDOW_MS
+    );
+    globalSubmissions = globalSubmissions.filter((ts) => now - ts < HOURLY_WINDOW_MS);
 
-    if (history.length > 0) {
-      const elapsed = now - history[history.length - 1];
-      if (elapsed < IP_COOLDOWN_MS) {
-        const retryAfter = Math.ceil((IP_COOLDOWN_MS - elapsed) / 1000);
-        sendJson(req, res, 429, {
-          ok: false,
-          error: 'cooldown',
-          retryAfterSeconds: retryAfter,
-        });
-        return;
-      }
-    }
-
-    if (history.length >= MAX_REQUESTS_PER_WINDOW) {
-      sendJson(req, res, 429, {
-        ok: false,
-        error: 'rate_limited',
-      });
+    if (
+      (ipHistory.length > 0 && now - ipHistory[ipHistory.length - 1] < COOLDOWN_MS) ||
+      (emailHistory.length > 0 && now - emailHistory[emailHistory.length - 1] < COOLDOWN_MS)
+    ) {
+      sendJson(req, res, 429, { ok: false, error: 'cooldown' });
       return;
     }
 
+    if (
+      ipHistory.length >= MAX_PER_HOUR_PER_ENTITY ||
+      emailHistory.length >= MAX_PER_HOUR_PER_ENTITY ||
+      globalSubmissions.length >= GLOBAL_MAX_PER_HOUR
+    ) {
+      sendJson(req, res, 429, { ok: false, error: 'rate_limited' });
+      return;
+    }
+
+    // 5. Duplicate payload suppression (15 minutes)
     const fingerprint = [
-      data.email.toLowerCase(),
+      normalizedEmail,
       data.serviceType.toLowerCase(),
       data.origin.toLowerCase(),
       data.destination.toLowerCase(),
@@ -382,12 +521,12 @@ const server = http.createServer(async (req, res) => {
 
     const lastSame = recentFingerprints.get(fingerprint);
     if (lastSame && now - lastSame < DUPLICATE_WINDOW_MS) {
-      sendJson(req, res, 429, {
-        ok: false,
-        error: 'duplicate',
-      });
+      sendJson(req, res, 429, { ok: false, error: 'duplicate' });
       return;
     }
+
+    // Consume single-use challenge before sending
+    usedChallenges.set(body.challenge, now);
 
     try {
       const timestamp = new Intl.DateTimeFormat('tr-TR', {
@@ -407,8 +546,11 @@ const server = http.createServer(async (req, res) => {
         html,
       });
 
-      history.push(now);
-      ipSubmissions.set(clientIp, history);
+      ipHistory.push(now);
+      emailHistory.push(now);
+      globalSubmissions.push(now);
+      ipSubmissions.set(clientIp, ipHistory);
+      emailSubmissions.set(normalizedEmail, emailHistory);
       recentFingerprints.set(fingerprint, now);
 
       console.log(`[SMTP] Quote email sent (${info.messageId}) for ${data.serviceType}`);
@@ -438,7 +580,9 @@ server.listen(PORT, () => {
     transporter
       .verify()
       .then(() => {
-        console.log(`[OVAL SMTP Server] SMTP connection verified (${SMTP_HOST}:${SMTP_PORT} -> ${SMTP_TO})`);
+        console.log(
+          `[OVAL SMTP Server] SMTP connection verified (${SMTP_HOST}:${SMTP_PORT} -> ${SMTP_TO})`
+        );
       })
       .catch((err) => {
         console.error('[OVAL SMTP Server] SMTP verify failed:', err?.message || err);

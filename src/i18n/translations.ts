@@ -210,6 +210,8 @@ export interface TranslationContent {
       hourlyLimitError: string;
       duplicateError: string;
       botError: string;
+      recaptchaRequired: string;
+      recaptchaFailed: string;
       securityBadge: string;
       waitSecondsButton: string;
     };
@@ -841,13 +843,15 @@ export const translations: Record<Language, TranslationContent> = {
         fixErrors: 'Please review the highlighted fields before continuing.',
         requiredNote: '* Required fields (Full Name, Email & Service Type)',
         cooldownError:
-          'To prevent duplicate spam requests, please wait {seconds}s before submitting another quote.',
+          'Multiple requests were submitted in a short period. Please try again shortly or reach us via WhatsApp.',
         hourlyLimitError:
-          'You have reached the hourly quote submission limit (3 requests/hour). Please try again later or reach us via WhatsApp.',
+          'Multiple requests were submitted in a short period. Please try again later or reach us via WhatsApp.',
         duplicateError:
-          'An identical quote request was already prepared recently. Please adjust shipment details or use WhatsApp for follow-ups.',
+          'An identical quote request was already submitted recently. Please update your details or contact us via WhatsApp.',
         botError:
-          'Automated submission detected. Please complete the form manually and try again.',
+          'Verification failed. Please complete the form manually and try again.',
+        recaptchaRequired: 'Please complete the reCAPTCHA verification.',
+        recaptchaFailed: 'reCAPTCHA verification failed. Please try again.',
         securityBadge: 'Protected against duplicate submissions & automated spam',
         waitSecondsButton: 'Wait {seconds}s',
       },
@@ -1511,13 +1515,15 @@ export const translations: Record<Language, TranslationContent> = {
         fixErrors: 'Devam etmeden önce vurgulanan alanları kontrol edin.',
         requiredNote: '* Zorunlu alanlar (Ad Soyad, E-posta ve Hizmet Türü)',
         cooldownError:
-          'Tekrarlı gönderimleri önlemek için yeni bir talep göndermeden önce lütfen {seconds} saniye bekleyin.',
+          'Kısa süre içinde birden fazla talep oluşturuldu. Lütfen biraz sonra tekrar deneyin veya WhatsApp üzerinden ulaşın.',
         hourlyLimitError:
-          'Saatlik teklif talep sınırına (saatte en fazla 3 talep) ulaştınız. Lütfen daha sonra tekrar deneyin veya WhatsApp üzerinden ulaşın.',
+          'Kısa süre içinde birden fazla talep oluşturuldu. Lütfen daha sonra tekrar deneyin veya WhatsApp üzerinden ulaşın.',
         duplicateError:
-          'Aynı gönderi bilgileriyle yakın zamanda bir talep zaten oluşturuldu. Farklı bir talep için bilgileri güncelleyebilirsiniz.',
+          'Aynı gönderi bilgileriyle yakın zamanda bir talep zaten iletildi. Farklı bir talep için bilgileri güncelleyebilirsiniz.',
         botError:
-          'Otomatik gönderim tespit edildi. Lütfen formu manuel olarak doldurup tekrar deneyin.',
+          'Doğrulama tamamlanamadı. Lütfen formu manuel olarak doldurup tekrar deneyin.',
+        recaptchaRequired: 'Lütfen robot olmadığınızı doğrulayın.',
+        recaptchaFailed: 'reCAPTCHA doğrulaması başarısız oldu. Lütfen tekrar deneyin.',
         securityBadge: 'Spam ve tekrarlı gönderim koruması aktiftir',
         waitSecondsButton: '{seconds} sn bekleyin',
       },
@@ -2181,13 +2187,15 @@ export const translations: Record<Language, TranslationContent> = {
         fixErrors: 'Veuillez vérifier les champs en surbrillance avant de continuer.',
         requiredNote: '* Champs obligatoires (Nom Complet, E-mail et Type de Service)',
         cooldownError:
-          'Afin d’éviter les envois répétés, veuillez patienter {seconds} s avant une nouvelle demande.',
+          'Plusieurs demandes ont été envoyées en peu de temps. Veuillez réessayer dans quelques instants ou nous écrire via WhatsApp.',
         hourlyLimitError:
-          'Vous avez atteint la limite horaire (3 demandes par heure). Veuillez réessayer plus tard ou nous écrire via WhatsApp.',
+          'Plusieurs demandes ont été envoyées en peu de temps. Veuillez réessayer plus tard ou nous écrire via WhatsApp.',
         duplicateError:
-          'Une demande identique vient déjà d’être créée. Veuillez modifier vos informations ou utiliser WhatsApp.',
+          'Une demande identique vient déjà d’être transmise. Veuillez modifier vos informations ou utiliser WhatsApp.',
         botError:
-          'Soumission automatisée détectée. Veuillez remplir le formulaire manuellement et réessayer.',
+          'La vérification a échoué. Veuillez remplir le formulaire manuellement et réessayer.',
+        recaptchaRequired: 'Veuillez compléter la vérification reCAPTCHA.',
+        recaptchaFailed: 'La vérification reCAPTCHA a échoué. Veuillez réessayer.',
         securityBadge: 'Protection active contre le spam et les envois répétés',
         waitSecondsButton: 'Patientez {seconds} s',
       },

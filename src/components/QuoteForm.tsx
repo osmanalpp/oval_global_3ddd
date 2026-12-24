@@ -2,13 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  Clock,
   Loader2,
   Mail,
   MessageCircle,
   RotateCcw,
   Send,
-  ShieldCheck,
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ScrubbedTextReveal } from './ScrubbedTextReveal';
@@ -17,9 +15,9 @@ import type { CalculatorQuoteTransfer } from './FreightCalculatorSection';
 import {
   buildPayloadFingerprint,
   evaluateQuoteSecurity,
-  getRemainingCooldownSeconds,
   recordQuoteSubmission,
   sanitizeField,
+  solveProofOfWork,
 } from '../utils/quoteSecurity';
 
 import {
@@ -49,6 +47,14 @@ type ValidationErrorKey = 'required' | 'invalidEmail' | 'invalidPhone';
 type FormErrors = Partial<Record<keyof QuoteFormValues, ValidationErrorKey>>;
 
 const QUOTE_API_URL: string = import.meta.env.VITE_QUOTE_API_URL?.trim() || '/api/quote';
+const QUOTE_CHALLENGE_URL: string = QUOTE_API_URL.replace(/\/quote$/, '/quote-challenge');
+
+interface ServerChallenge {
+  challenge: string;
+  issuedAt: number;
+  difficulty: number;
+  sig: string;
+}
 
 export const QuoteForm: React.FC<QuoteFormProps> = ({
   preselectedService,
@@ -72,15 +78,14 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     additionalDetails: '',
   });
 
-  // Hidden honeypot trap (untouched by human users; catches auto-fill spam bots)
+  // Dual invisible honeypot traps (untouched by human users; catches auto-fill spam bots)
   const [honeypot, setHoneypot] = useState('');
+  const [honeypotFax, setHoneypotFax] = useState('');
   const formMountedAtRef = useRef<number>(Date.now());
+  const challengeRef = useRef<ServerChallenge | null>(null);
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [securityError, setSecurityError] = useState<string | null>(null);
-  const [cooldownSeconds, setCooldownSeconds] = useState<number>(() =>
-    getRemainingCooldownSeconds()
-  );
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<
     'idle' | 'direct-dispatch' | 'live-success' | 'live-error'
@@ -88,17 +93,30 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   const [hasBannerError, setHasBannerError] = useState(false);
   const [dioramaFocus, setDioramaFocus] = useState<MultimodalFocusMode>('all');
 
-  useEffect(() => {
-    if (cooldownSeconds <= 0) return;
-    const timer = window.setInterval(() => {
-      const remaining = getRemainingCooldownSeconds();
-      setCooldownSeconds(remaining);
-      if (remaining <= 0) {
-        setSecurityError(null);
+  const fetchChallenge = async (): Promise<ServerChallenge | null> => {
+    try {
+      const res = await fetch(QUOTE_CHALLENGE_URL, { method: 'GET', cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data?.ok && data.challenge && data.sig) {
+        const next: ServerChallenge = {
+          challenge: data.challenge,
+          issuedAt: Number(data.issuedAt),
+          difficulty: Number(data.difficulty),
+          sig: data.sig,
+        };
+        challengeRef.current = next;
+        return next;
       }
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [cooldownSeconds]);
+    } catch {
+      // Handled gracefully on submit
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    void fetchChallenge();
+  }, []);
 
   useEffect(() => {
     setValues((prev) => {
@@ -243,7 +261,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
     const fingerprint = buildPayloadFingerprint(sanitizedPayload);
     const securityCheck = evaluateQuoteSecurity({
-      honeypotValue: honeypot,
+      honeypotValue: `${honeypot}${honeypotFax}`,
       mountedAtMs: formMountedAtRef.current,
       email: sanitizedPayload.email,
       payloadFingerprint: fingerprint,
@@ -251,9 +269,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
     if (!securityCheck.allowed) {
       if (securityCheck.reason === 'cooldown') {
-        const secs = securityCheck.retryAfterSeconds ?? 60;
-        setCooldownSeconds(secs);
-        setSecurityError(t.quote.validation.cooldownError.replace('{seconds}', String(secs)));
+        setSecurityError(t.quote.validation.cooldownError);
       } else if (securityCheck.reason === 'hourlyLimit') {
         setSecurityError(t.quote.validation.hourlyLimitError);
       } else if (securityCheck.reason === 'duplicate') {
@@ -269,23 +285,47 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     setHasBannerError(false);
 
     try {
+      let activeChallenge = challengeRef.current;
+      if (!activeChallenge) {
+        activeChallenge = await fetchChallenge();
+      }
+      if (!activeChallenge) {
+        throw new Error('challenge_unavailable');
+      }
+
+      const powNonce = await solveProofOfWork(
+        activeChallenge.challenge,
+        activeChallenge.difficulty
+      );
+
       const response = await fetch(QUOTE_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...sanitizedPayload,
           company_website: honeypot,
+          fax_number: honeypotFax,
+          challenge: activeChallenge.challenge,
+          issuedAt: activeChallenge.issuedAt,
+          difficulty: activeChallenge.difficulty,
+          sig: activeChallenge.sig,
+          powNonce,
           language,
         }),
       });
 
       const data = await response.json().catch(() => ({}));
 
+      if (response.status === 400 && (data?.error === 'bot_blocked' || data?.error === 'challenge_expired')) {
+        challengeRef.current = null;
+        void fetchChallenge();
+        setSecurityError(t.quote.validation.botError);
+        return;
+      }
+
       if (response.status === 429) {
         if (data?.error === 'cooldown') {
-          const secs = Number(data?.retryAfterSeconds) || 30;
-          setCooldownSeconds(secs);
-          setSecurityError(t.quote.validation.cooldownError.replace('{seconds}', String(secs)));
+          setSecurityError(t.quote.validation.cooldownError);
         } else if (data?.error === 'duplicate') {
           setSecurityError(t.quote.validation.duplicateError);
         } else {
@@ -298,10 +338,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         throw new Error(data?.error || `HTTP ${response.status}`);
       }
 
+      challengeRef.current = null;
+      void fetchChallenge();
       recordQuoteSubmission(sanitizedPayload.email, fingerprint);
-      setCooldownSeconds(getRemainingCooldownSeconds());
       setSubmitState('live-success');
     } catch {
+      challengeRef.current = null;
+      void fetchChallenge();
       setSubmitState('live-error');
     } finally {
       setSubmitting(false);
@@ -313,7 +356,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     setErrors({});
     setHasBannerError(false);
     setSecurityError(null);
-    setCooldownSeconds(getRemainingCooldownSeconds());
+    formMountedAtRef.current = Date.now();
+    challengeRef.current = null;
+    void fetchChallenge();
   };
 
   const localizedServiceType =
@@ -561,7 +606,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="relative space-y-6">
-                {/* Invisible Honeypot Anti-Bot Field */}
+                {/* Invisible Dual Honeypot Anti-Bot Fields */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
@@ -575,6 +620,16 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                     autoComplete="off"
                     value={honeypot}
                     onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                  <label htmlFor="quote-fax-number">Fax</label>
+                  <input
+                    id="quote-fax-number"
+                    name="fax_number"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypotFax}
+                    onChange={(e) => setHoneypotFax(e.target.value)}
                   />
                 </div>
 
@@ -622,7 +677,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                     role="alert"
                     className="flex items-start gap-2.5 border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900"
                   >
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <span>{securityError}</span>
                   </div>
                 )}
@@ -831,26 +886,16 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                   />
                 </div>
 
-                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="pt-2">
                   <button
                     type="submit"
-                    disabled={submitting || cooldownSeconds > 0}
+                    disabled={submitting}
                     className="focus-ring inline-flex w-full items-center justify-center gap-3 rounded-full bg-oval-royal px-8 py-4 font-mono text-xs font-semibold tracking-[0.14em] text-white uppercase shadow-[0_12px_30px_rgba(0,87,255,0.22)] transition-colors hover:bg-oval-navy disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
                   >
                     {submitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
                         <span>{t.quote.submittingButton}</span>
-                      </>
-                    ) : cooldownSeconds > 0 ? (
-                      <>
-                        <Clock className="h-4 w-4" />
-                        <span>
-                          {t.quote.validation.waitSecondsButton.replace(
-                            '{seconds}',
-                            String(cooldownSeconds)
-                          )}
-                        </span>
                       </>
                     ) : (
                       <>
@@ -859,11 +904,6 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                       </>
                     )}
                   </button>
-
-                  <p className="inline-flex items-center gap-2 text-[11px] text-oval-muted">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-oval-royal" />
-                    <span>{t.quote.validation.securityBadge}</span>
-                  </p>
                 </div>
               </form>
             )}

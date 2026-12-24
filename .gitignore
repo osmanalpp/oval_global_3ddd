@@ -4,11 +4,14 @@ node_modules/
 # Build output
 dist/
 
-# Environment variables (NEVER commit SMTP credentials)
+# Environment & deployment secrets (NEVER commit SMTP credentials)
 .env
 .env.local
 .env.*.local
 !.env.example
+deploy/php-api/config.php
+deploy/cpanel-upload/
+deploy/*.zip
 
 # Editor & OS files
 .DS_Store

@@ -48,7 +48,7 @@ interface QuoteFormValues {
 type ValidationErrorKey = 'required' | 'invalidEmail' | 'invalidPhone';
 type FormErrors = Partial<Record<keyof QuoteFormValues, ValidationErrorKey>>;
 
-const QUOTE_API_URL: string | undefined = import.meta.env.VITE_QUOTE_API_URL?.trim() || undefined;
+const QUOTE_API_URL: string = import.meta.env.VITE_QUOTE_API_URL?.trim() || '/api/quote';
 
 export const QuoteForm: React.FC<QuoteFormProps> = ({
   preselectedService,
@@ -268,25 +268,36 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     setSubmitting(true);
     setHasBannerError(false);
 
-    if (!QUOTE_API_URL) {
-      await new Promise((r) => window.setTimeout(r, 280));
-      recordQuoteSubmission(sanitizedPayload.email, fingerprint);
-      setCooldownSeconds(getRemainingCooldownSeconds());
-      setSubmitting(false);
-      setSubmitState('direct-dispatch');
-      return;
-    }
-
     try {
       const response = await fetch(QUOTE_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sanitizedPayload),
+        body: JSON.stringify({
+          ...sanitizedPayload,
+          company_website: honeypot,
+          language,
+        }),
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 429) {
+        if (data?.error === 'cooldown') {
+          const secs = Number(data?.retryAfterSeconds) || 30;
+          setCooldownSeconds(secs);
+          setSecurityError(t.quote.validation.cooldownError.replace('{seconds}', String(secs)));
+        } else if (data?.error === 'duplicate') {
+          setSecurityError(t.quote.validation.duplicateError);
+        } else {
+          setSecurityError(t.quote.validation.hourlyLimitError);
+        }
+        return;
       }
+
+      if (!response.ok || !data?.ok) {
+        throw new Error(data?.error || `HTTP ${response.status}`);
+      }
+
       recordQuoteSubmission(sanitizedPayload.email, fingerprint);
       setCooldownSeconds(getRemainingCooldownSeconds());
       setSubmitState('live-success');
@@ -528,14 +539,25 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="focus-ring inline-flex items-center gap-2 rounded-full bg-oval-royal px-7 py-3.5 font-mono text-xs font-semibold tracking-wider text-white uppercase hover:bg-oval-navy"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>{t.quote.responses.resetButton}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={whatsAppQuoteHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring inline-flex items-center gap-2 rounded-full bg-[#19C450] px-6 py-3.5 font-mono text-xs font-semibold tracking-wider text-white uppercase shadow-[0_10px_24px_rgba(25,196,80,0.28)] transition-colors hover:bg-[#15A843]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>{t.quote.responses.sendWhatsAppButton}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="focus-ring inline-flex items-center gap-2 rounded-full bg-oval-royal px-7 py-3.5 font-mono text-xs font-semibold tracking-wider text-white uppercase hover:bg-oval-navy"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>{t.quote.responses.resetButton}</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="relative space-y-6">
@@ -565,12 +587,32 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 {submitState === 'live-error' && (
                   <div
                     role="alert"
-                    className="flex items-start gap-3 border border-red-300 bg-red-50 p-4 text-sm text-red-800"
+                    className="space-y-3 border border-red-300 bg-red-50 p-4 text-sm text-red-800"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <div>
-                      <p className="font-semibold">{t.quote.responses.liveErrorTitle}</p>
-                      <p className="mt-0.5 text-xs">{t.quote.responses.liveErrorMessage}</p>
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div>
+                        <p className="font-semibold">{t.quote.responses.liveErrorTitle}</p>
+                        <p className="mt-0.5 text-xs">{t.quote.responses.liveErrorMessage}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 pl-7">
+                      <a
+                        href={whatsAppQuoteHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-[#19C450] px-4 py-2 font-mono text-[11px] font-semibold tracking-wider text-white uppercase transition-colors hover:bg-[#15A843]"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        <span>{t.quote.responses.sendWhatsAppButton}</span>
+                      </a>
+                      <a
+                        href={emailQuoteHref}
+                        className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-oval-royal px-4 py-2 font-mono text-[11px] font-semibold tracking-wider text-white uppercase transition-colors hover:bg-oval-navy"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        <span>{t.quote.responses.sendEmailButton}</span>
+                      </a>
                     </div>
                   </div>
                 )}

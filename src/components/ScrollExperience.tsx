@@ -162,17 +162,9 @@ export const ScrollExperience: React.FC = () => {
         act2ShipRef.current.style.transform = `translate3d(12%, ${yPct.toFixed(2)}%, 0) scale(${sc.toFixed(3)})`;
       }
 
-      // Act 03: Branded OVAL Truck Driving Dead-Parallel Centered Inside Right Lane
+      // Act 03: Road Curtain + Route Telemetry (Truck 3D Lane Lock is Driven Directly by Three.js Camera Projection!)
       if (act3CurtainRef.current) {
         act3CurtainRef.current.style.clipPath = `inset(${((1 - act3Reveal) * 100).toFixed(2)}% 0% 0% 0%)`;
-      }
-      if (act3RoadRef.current && !reducedMotion) {
-        // Exact 19.1° lane-locked travel vector keeping cab clear of left copy at all scroll positions
-        const tx = 11 - act3Local * 13.5;
-        const ty = -5.8 + act3Local * 7.18;
-        const sc = 0.86 + act3Local * 0.1;
-        const suspensionBob = Math.sin(act3Local * Math.PI * 8) * 0.14;
-        act3RoadRef.current.style.transform = `translate3d(${tx.toFixed(2)}%, ${(ty + suspensionBob).toFixed(2)}%, 0) scale(${sc.toFixed(3)})`;
       }
       if (act3RouteFillRef.current) {
         act3RouteFillRef.current.style.width = `${(act3Local * 100).toFixed(1)}%`;
@@ -432,7 +424,7 @@ export const ScrollExperience: React.FC = () => {
           className="absolute inset-0 z-[3] overflow-hidden bg-[#F2F7FD] will-change-[clip-path]"
           style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
         >
-          {/* Real-Time Three.js 3D Isometric Elevated Viaduct, Moving Lane Dashes & Passing Gantry Arches */}
+          {/* Real-Time Three.js 3D Isometric Elevated Viaduct, Moving Lane Dashes & Passing Light Masts */}
           {webglSupported && hasMounted && (
             <div className="pointer-events-none absolute inset-0 z-[1]">
               <CanvasErrorBoundary scene="hero">
@@ -441,6 +433,7 @@ export const ScrollExperience: React.FC = () => {
                     dpr={dpr}
                     isVisible={isVisible && actIndex === 2}
                     roadProgressRef={roadApproachRef}
+                    truckOverlayRef={act3RoadRef}
                     reducedMotion={reducedMotion}
                   />
                 </Suspense>
@@ -452,14 +445,12 @@ export const ScrollExperience: React.FC = () => {
           <div className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-[48%] bg-gradient-to-r from-white via-white/95 via-68% to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-white via-white/90 to-transparent" />
 
-          {/* Photorealistic Branded OVAL GLOBAL Semi-Truck Centered in Right Lane with Spinning 3D Wheels */}
-          <div className="pointer-events-none absolute inset-0 z-[3] flex items-center justify-end pr-[3.5vw] pt-[12vh]">
+          {/* Photorealistic Branded OVAL GLOBAL Semi-Truck Mathematically Welded to 3D Lane Center */}
+          <div className="pointer-events-none absolute inset-0 z-[3] overflow-hidden">
             <div
               ref={act3RoadRef}
-              className="relative w-[49vw] max-w-[630px] will-change-transform"
-              style={{
-                transform: 'translate3d(11%, -5.8%, 0) scale(0.86)',
-              }}
+              className="absolute left-0 top-0 will-change-transform"
+              style={{ width: '560px', opacity: webglSupported ? 0 : 1 }}
             >
               <DrivingTruckVisual
                 roadProgressRef={roadApproachRef}

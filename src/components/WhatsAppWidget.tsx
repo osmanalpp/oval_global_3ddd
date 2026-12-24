@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, QrCode, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 /**
@@ -187,11 +187,10 @@ export const WhatsAppWidget: React.FC = () => {
                 </div>
               </div>
 
-              {/* Select Bar Options List with Dedicated Department Phone Lines */}
+              {/* Select Bar Options List (Clean WhatsApp-Only Rows, Routed to Dedicated Lines) */}
               <div className="space-y-1 bg-white px-3.5 py-3">
                 {items.map((item, idx) => {
                   const isActive = activeIndex === idx;
-                  const dept = WHATSAPP_DISPLAY_BY_SERVICE[item.id];
                   return (
                     <a
                       key={item.id}
@@ -207,7 +206,7 @@ export const WhatsAppWidget: React.FC = () => {
                       onMouseLeave={() => setActiveIndex(-1)}
                       onFocus={() => setActiveIndex(idx)}
                       onClick={() => setOpen(false)}
-                      className={`group flex items-center justify-between gap-3 rounded-[14px] px-2.5 py-2 outline-none transition-all duration-200 ${
+                      className={`group flex items-center justify-between gap-3 rounded-[14px] px-2.5 py-2.5 outline-none transition-all duration-200 ${
                         isActive ? 'bg-[#F2F7FF]' : 'bg-transparent hover:bg-[#F2F7FF]'
                       }`}
                     >
@@ -215,20 +214,15 @@ export const WhatsAppWidget: React.FC = () => {
                         <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border border-oval-navy/[0.07] bg-[#F5F7FB] shadow-[0_2px_8px_rgba(0,43,91,0.06)]">
                           <ServiceSelectIcon id={item.id} />
                         </span>
-                        <div className="min-w-0">
-                          <span
-                            className={`block truncate text-[14px] font-bold tracking-[-0.01em] transition-colors ${
-                              isActive
-                                ? 'text-[#0057FF]'
-                                : 'text-[#0A1D2E] group-hover:text-[#0057FF]'
-                            }`}
-                          >
-                            {item.label}
-                          </span>
-                          <span className="mt-0.5 block font-mono text-[10.5px] font-medium text-oval-muted">
-                            {dept.display}
-                          </span>
-                        </div>
+                        <span
+                          className={`truncate text-[14.5px] font-bold tracking-[-0.01em] transition-colors ${
+                            isActive
+                              ? 'text-[#0057FF]'
+                              : 'text-[#0A1D2E] group-hover:text-[#0057FF]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
                       </div>
                       <ArrowUpRight
                         className={`h-4 w-4 shrink-0 transition-all duration-200 ${
@@ -240,31 +234,6 @@ export const WhatsAppWidget: React.FC = () => {
                     </a>
                   );
                 })}
-
-                {/* WeChat QR Direct Row */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    setWechatOpen(true);
-                  }}
-                  className="group flex w-full items-center justify-between gap-3 rounded-[14px] border-t border-oval-navy/10 px-2.5 pb-2 pt-3 text-left outline-none transition-all duration-200 hover:bg-[#F0FDF4]"
-                >
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[13px] border border-[#07C160]/25 bg-[#ECFDF3] text-[#07C160] shadow-[0_2px_8px_rgba(7,193,96,0.12)]">
-                      <WeChatGlyph className="h-6 w-6" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block truncate text-[14px] font-bold tracking-[-0.01em] text-[#0A1D2E] group-hover:text-[#07C160]">
-                        {wechatCopy.rowLabel}
-                      </span>
-                      <span className="mt-0.5 block font-mono text-[10.5px] font-medium text-oval-muted">
-                        OVAL GLOBAL · WeChat
-                      </span>
-                    </div>
-                  </div>
-                  <QrCode className="h-4 w-4 shrink-0 text-[#07C160]" />
-                </button>
               </div>
             </motion.div>
           )}

@@ -1,14 +1,9 @@
 import React, { useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 let cachedAsphaltTex: THREE.CanvasTexture | null = null;
 
-/**
- * Procedural fine-grain architectural asphalt texture with subtle mineral aggregate
- * noise and longitudinal tire-wear tracks so the road surface reads realistically
- * rather than as flat solid plastic.
- */
 function getAsphaltTexture(): THREE.CanvasTexture {
   if (cachedAsphaltTex) return cachedAsphaltTex;
 
@@ -19,11 +14,9 @@ function getAsphaltTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Rich dark slate-navy architectural asphalt base
     ctx.fillStyle = '#1E2D45';
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle darker longitudinal tire wear tracks on left and right lanes
     const drawTrack = (x: number, w: number, alpha: number) => {
       const grad = ctx.createLinearGradient(x - w, 0, x + w, 0);
       grad.addColorStop(0, 'rgba(9, 17, 32, 0)');
@@ -37,7 +30,6 @@ function getAsphaltTexture(): THREE.CanvasTexture {
     drawTrack(size * 0.64, 26, 0.28);
     drawTrack(size * 0.80, 26, 0.28);
 
-    // Subtle fine asphalt mineral speckle noise
     for (let i = 0; i < 6500; i++) {
       const x = (Math.sin(i * 12.9898) * 43758.5453) % 1;
       const y = (Math.sin(i * 78.233) * 24634.6345) % 1;
@@ -48,7 +40,6 @@ function getAsphaltTexture(): THREE.CanvasTexture {
       ctx.fillRect(px, py, 2, 2);
     }
 
-    // Subtle concrete bridge expansion joint line
     ctx.fillStyle = 'rgba(10, 18, 32, 0.25)';
     ctx.fillRect(0, size - 3, size, 2);
   }
@@ -64,26 +55,34 @@ function getAsphaltTexture(): THREE.CanvasTexture {
 
 interface RoadHighwayInnerProps {
   roadProgressRef: React.MutableRefObject<number>;
+  truckOverlayRef?: React.RefObject<HTMLDivElement>;
   reducedMotion: boolean;
 }
 
 /**
  * 3D Isometric Architectural 2-Lane Elevated Highway Viaduct for Act 03.
- * Calibrated to the truck's exact 19.1° wheel-base angle with wide clearly marked
- * two lanes so the branded OVAL GLOBAL semi-truck rides 100% centered inside its
- * dedicated right-hand lane while textured asphalt, white center dashes, light masts,
- * and bridge piers stream smoothly underneath.
+ * Projects the truck's exact 3D lane coordinates directly through the Three.js
+ * camera into screen space every frame, guaranteeing the truck stays 100% locked
+ * inside its dedicated right-hand driving lane at EVERY desktop/widescreen/4K ratio.
  */
 const RoadHighwayInner: React.FC<RoadHighwayInnerProps> = ({
   roadProgressRef,
+  truckOverlayRef,
   reducedMotion,
 }) => {
+  const { camera, size } = useThree();
+  const viaductRef = useRef<THREE.Group>(null);
   const dashesRef = useRef<THREE.Group>(null);
   const mastsRef = useRef<THREE.Group>(null);
   const piersRef = useRef<THREE.Group>(null);
   const gridGroupRef = useRef<THREE.Group>(null);
   const ambientOffsetRef = useRef(0);
   const asphaltTex = useMemo(() => getAsphaltTexture(), []);
+
+  // Reusable scratch vectors (zero per-frame GC allocations)
+  const vCenter = useMemo(() => new THREE.Vector3(), []);
+  const vFront = useMemo(() => new THREE.Vector3(), []);
+  const vBack = useMemo(() => new THREE.Vector3(), []);
 
   const dashPositions = useMemo(
     () => Array.from({ length: 30 }, (_, i) => -48 + i * 3.4),
@@ -152,6 +151,43 @@ const RoadHighwayInner: React.FC<RoadHighwayInnerProps> = ({
     if (gridGroupRef.current) {
       gridGroupRef.current.position.z = -((travel * 0.45) % 4);
     }
+
+    // Weld HTML DrivingTruckVisual directly to the 3D right-hand lane center!
+    // Right lane spans x = -0.35 (center dashed line) to x = +4.15 (outer white shoulder).
+    // Placing footprint center at x = +1.78 seats all 4 tires squarely in the middle of the lane.
+    if (viaductRef.current && truckOverlayRef?.current) {
+      const truckZ = reducedMotion ? -1.4 : -3.4 + scrollP * 4.4;
+      const laneX = 1.78;
+      const roadY = -0.075;
+      const bobY = reducedMotion ? 0 : Math.sin(travel * 0.9) * 0.014;
+
+      viaductRef.current.updateMatrixWorld();
+
+      vCenter.set(laneX, roadY + bobY, truckZ);
+      viaductRef.current.localToWorld(vCenter);
+      vCenter.project(camera);
+
+      vFront.set(laneX, roadY, truckZ + 3.6);
+      vBack.set(laneX, roadY, truckZ - 3.6);
+      viaductRef.current.localToWorld(vFront);
+      viaductRef.current.localToWorld(vBack);
+      vFront.project(camera);
+      vBack.project(camera);
+
+      const px = (vCenter.x * 0.5 + 0.5) * size.width;
+      const py = (-vCenter.y * 0.5 + 0.5) * size.height;
+
+      const dxPx = (vFront.x - vBack.x) * 0.5 * size.width;
+      const dyPx = (-vFront.y + vBack.y) * 0.5 * size.height;
+      const projectedLen = Math.hypot(dxPx, dyPx);
+      // Scale cleanly to match the 3D lane width (clamped for extreme viewports)
+      const truckWidthPx = Math.max(360, Math.min(760, projectedLen * 1.15));
+
+      const el = truckOverlayRef.current;
+      el.style.width = `${truckWidthPx.toFixed(1)}px`;
+      el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-52%, -74%)`;
+      el.style.opacity = '1';
+    }
   });
 
   return (
@@ -160,8 +196,7 @@ const RoadHighwayInner: React.FC<RoadHighwayInnerProps> = ({
       <directionalLight position={[10, 22, 12]} intensity={1.35} color="#FFFFFF" />
       <directionalLight position={[-12, 8, -8]} intensity={0.45} color="#BAE6FD" />
 
-      {/* Positioned cleanly so the truck sits 100% centered in the near right-hand lane */}
-      <group position={[1.45, -1.05, 0]} rotation={[0, -0.902, 0]}>
+      <group ref={viaductRef} position={[1.45, -1.05, 0]} rotation={[0, -0.902, 0]}>
         {/* Architectural Blueprint Terrain Grid Below Viaduct */}
         <group ref={gridGroupRef} position={[0, -2.9, 0]}>
           <gridHelper args={[115, 28, '#93C5FD', '#DAE7F7']} />
@@ -173,50 +208,50 @@ const RoadHighwayInner: React.FC<RoadHighwayInnerProps> = ({
 
         {/* Wide 2-Lane Elevated Concrete Viaduct Deck */}
         <mesh position={[0, -0.4, 0]}>
-          <boxGeometry args={[9.4, 0.56, 120]} />
+          <boxGeometry args={[10.0, 0.56, 120]} />
           <meshStandardMaterial color="#D8E4F2" roughness={0.68} metalness={0.08} />
         </mesh>
 
         {/* Realistic Textured Asphalt Surface (2 Generous Full-Width Lanes) */}
         <mesh position={[0, -0.1, 0]}>
-          <boxGeometry args={[8.4, 0.05, 120]} />
+          <boxGeometry args={[9.0, 0.05, 120]} />
           <meshStandardMaterial map={asphaltTex} roughness={0.92} metalness={0.05} />
         </mesh>
 
         {/* Crisp Pure-White Elevated Concrete Parapet Guardrails */}
-        <mesh position={[-4.52, 0.1, 0]}>
+        <mesh position={[-4.82, 0.1, 0]}>
           <boxGeometry args={[0.34, 0.6, 120]} />
           <meshStandardMaterial color="#FFFFFF" roughness={0.42} metalness={0.1} />
         </mesh>
-        <mesh position={[4.52, 0.1, 0]}>
+        <mesh position={[4.82, 0.1, 0]}>
           <boxGeometry args={[0.34, 0.6, 120]} />
           <meshStandardMaterial color="#FFFFFF" roughness={0.42} metalness={0.1} />
         </mesh>
 
         {/* Subtle Royal-Blue & Sky-Blue Guardrail Architectural Accent Strips */}
-        <mesh position={[-4.32, 0.18, 0]}>
+        <mesh position={[-4.62, 0.18, 0]}>
           <boxGeometry args={[0.07, 0.08, 120]} />
           <meshBasicMaterial color="#0057FF" />
         </mesh>
-        <mesh position={[4.32, 0.18, 0]}>
+        <mesh position={[4.62, 0.18, 0]}>
           <boxGeometry args={[0.07, 0.08, 120]} />
           <meshBasicMaterial color="#38BDF8" />
         </mesh>
 
-        {/* Crisp Solid White Outer Highway Shoulder Lines */}
-        <mesh position={[-3.75, -0.068, 0]}>
+        {/* Solid White Outer Highway Shoulder Lines */}
+        <mesh position={[-4.12, -0.068, 0]}>
           <boxGeometry args={[0.12, 0.012, 120]} />
           <meshBasicMaterial color="#E6F0FF" />
         </mesh>
-        <mesh position={[3.75, -0.068, 0]}>
+        <mesh position={[4.12, -0.068, 0]}>
           <boxGeometry args={[0.12, 0.012, 120]} />
           <meshBasicMaterial color="#E6F0FF" />
         </mesh>
 
-        {/* Single Clean Center Dashed Lane Divider Between Far Lane (-X) and Truck's Right Lane (+X) */}
+        {/* Single Clean Center Dashed Lane Divider Between Far Lane (-X) and Right Driving Lane (+X) */}
         <group ref={dashesRef}>
           {dashPositions.map((z, idx) => (
-            <mesh key={idx} position={[-0.15, -0.066, z]}>
+            <mesh key={idx} position={[-0.35, -0.066, z]}>
               <boxGeometry args={[0.16, 0.014, 1.75]} />
               <meshBasicMaterial color="#FFFFFF" />
             </mesh>
@@ -227,16 +262,16 @@ const RoadHighwayInner: React.FC<RoadHighwayInnerProps> = ({
         <group ref={piersRef}>
           {pierPositions.map((z, idx) => (
             <group key={idx} position={[0, -1.8, z]}>
-              <mesh position={[-3.1, 0, 0]}>
+              <mesh position={[-3.3, 0, 0]}>
                 <boxGeometry args={[0.62, 2.5, 0.78]} />
                 <meshStandardMaterial color="#C8D8EC" roughness={0.68} />
               </mesh>
-              <mesh position={[3.1, 0, 0]}>
+              <mesh position={[3.3, 0, 0]}>
                 <boxGeometry args={[0.62, 2.5, 0.78]} />
                 <meshStandardMaterial color="#C8D8EC" roughness={0.68} />
               </mesh>
               <mesh position={[0, 1.0, 0]}>
-                <boxGeometry args={[8.2, 0.38, 0.9]} />
+                <boxGeometry args={[8.8, 0.38, 0.9]} />
                 <meshStandardMaterial color="#BBD0EA" roughness={0.68} />
               </mesh>
             </group>
@@ -246,7 +281,7 @@ const RoadHighwayInner: React.FC<RoadHighwayInnerProps> = ({
         {/* Passing Cantilevered Highway Light Masts Along Far Parapet */}
         <group ref={mastsRef}>
           {mastPositions.map((z, idx) => (
-            <group key={idx} position={[-4.58, 0, z]}>
+            <group key={idx} position={[-4.88, 0, z]}>
               <mesh position={[0, 2.05, 0]}>
                 <boxGeometry args={[0.14, 3.9, 0.14]} />
                 <meshStandardMaterial color="#002B5B" roughness={0.35} metalness={0.4} />
@@ -271,6 +306,7 @@ interface RoadHighwaySceneProps {
   dpr: [number, number];
   isVisible: boolean;
   roadProgressRef: React.MutableRefObject<number>;
+  truckOverlayRef?: React.RefObject<HTMLDivElement>;
   reducedMotion: boolean;
 }
 
@@ -278,6 +314,7 @@ export const RoadHighwayScene: React.FC<RoadHighwaySceneProps> = ({
   dpr,
   isVisible,
   roadProgressRef,
+  truckOverlayRef,
   reducedMotion,
 }) => (
   <Canvas
@@ -288,6 +325,10 @@ export const RoadHighwayScene: React.FC<RoadHighwaySceneProps> = ({
     className="pointer-events-none h-full w-full"
   >
     <fog attach="fog" args={['#F5F9FF', 34, 78]} />
-    <RoadHighwayInner roadProgressRef={roadProgressRef} reducedMotion={reducedMotion} />
+    <RoadHighwayInner
+      roadProgressRef={roadProgressRef}
+      truckOverlayRef={truckOverlayRef}
+      reducedMotion={reducedMotion}
+    />
   </Canvas>
 );

@@ -18,6 +18,8 @@ const SMTP_USER = (process.env.SMTP_USER || '').trim();
 const SMTP_PASS = process.env.SMTP_PASS || '';
 const SMTP_FROM = (process.env.SMTP_FROM || SMTP_USER || 'info@ovalglobal.com.tr').trim();
 const SMTP_TO = (process.env.SMTP_TO || 'info@ovalglobal.com.tr').trim();
+const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '').trim();
+const turnstileConfigured = Boolean(TURNSTILE_SECRET_KEY);
 const CORS_ORIGINS = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map((o) => o.trim())
@@ -367,7 +369,10 @@ const server = http.createServer(async (req, res) => {
     sendJson(req, res, 200, {
       ok: true,
       smtpConfigured,
-      antiBot: 'self-hosted-pow-and-cooldown',
+      turnstileConfigured,
+      antiBot: turnstileConfigured
+        ? 'cloudflare-turnstile+pow+cooldown'
+        : 'self-hosted-pow-and-cooldown',
       cooldownSeconds: COOLDOWN_MS / 1000,
       to: SMTP_TO,
     });
@@ -422,6 +427,40 @@ const server = http.createServer(async (req, res) => {
     ) {
       sendJson(req, res, 400, { ok: false, error: 'bot_blocked' });
       return;
+    }
+
+    // 1b. Cloudflare Turnstile server-side verification (active whenever TURNSTILE_SECRET_KEY is configured)
+    if (turnstileConfigured) {
+      const turnstileToken = String(body.turnstileToken || '').trim();
+      if (!turnstileToken) {
+        sendJson(req, res, 400, { ok: false, error: 'turnstile_required' });
+        return;
+      }
+
+      try {
+        const params = new URLSearchParams({
+          secret: TURNSTILE_SECRET_KEY,
+          response: turnstileToken,
+          remoteip: getClientIp(req),
+        });
+        const verifyRes = await fetch(
+          'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: params.toString(),
+          }
+        );
+        const verifyJson = await verifyRes.json();
+        if (!verifyJson?.success) {
+          sendJson(req, res, 400, { ok: false, error: 'turnstile_failed' });
+          return;
+        }
+      } catch (err) {
+        console.error('[Turnstile] Verification error:', err?.message || err);
+        sendJson(req, res, 502, { ok: false, error: 'turnstile_failed' });
+        return;
+      }
     }
 
     // 2. Self-hosted cryptographic challenge + min fill time + silent SHA-256 Proof-of-Work

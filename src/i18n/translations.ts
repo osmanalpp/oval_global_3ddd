@@ -850,8 +850,8 @@ export const translations: Record<Language, TranslationContent> = {
           'An identical quote request was already submitted recently. Please update your details or contact us via WhatsApp.',
         botError:
           'Verification failed. Please complete the form manually and try again.',
-        recaptchaRequired: 'Please complete the reCAPTCHA verification.',
-        recaptchaFailed: 'reCAPTCHA verification failed. Please try again.',
+        recaptchaRequired: 'Please complete the security verification.',
+        recaptchaFailed: 'Security verification failed. Please try again.',
         securityBadge: 'Protected against duplicate submissions & automated spam',
         waitSecondsButton: 'Wait {seconds}s',
       },
@@ -1522,8 +1522,8 @@ export const translations: Record<Language, TranslationContent> = {
           'Aynı gönderi bilgileriyle yakın zamanda bir talep zaten iletildi. Farklı bir talep için bilgileri güncelleyebilirsiniz.',
         botError:
           'Doğrulama tamamlanamadı. Lütfen formu manuel olarak doldurup tekrar deneyin.',
-        recaptchaRequired: 'Lütfen robot olmadığınızı doğrulayın.',
-        recaptchaFailed: 'reCAPTCHA doğrulaması başarısız oldu. Lütfen tekrar deneyin.',
+        recaptchaRequired: 'Lütfen güvenlik doğrulamasını tamamlayın.',
+        recaptchaFailed: 'Güvenlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.',
         securityBadge: 'Spam ve tekrarlı gönderim koruması aktiftir',
         waitSecondsButton: '{seconds} sn bekleyin',
       },
@@ -2194,8 +2194,8 @@ export const translations: Record<Language, TranslationContent> = {
           'Une demande identique vient déjà d’être transmise. Veuillez modifier vos informations ou utiliser WhatsApp.',
         botError:
           'La vérification a échoué. Veuillez remplir le formulaire manuellement et réessayer.',
-        recaptchaRequired: 'Veuillez compléter la vérification reCAPTCHA.',
-        recaptchaFailed: 'La vérification reCAPTCHA a échoué. Veuillez réessayer.',
+        recaptchaRequired: 'Veuillez compléter la vérification de sécurité.',
+        recaptchaFailed: 'La vérification de sécurité a échoué. Veuillez réessayer.',
         securityBadge: 'Protection active contre le spam et les envois répétés',
         waitSecondsButton: 'Patientez {seconds} s',
       },

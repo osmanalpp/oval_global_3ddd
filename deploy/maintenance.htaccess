@@ -1,0 +1,29 @@
+Options -Indexes
+DirectoryIndex maintenance.html index.html
+
+# --- MAINTENANCE MODE ACTIVE (To disable later, restore deploy/root.htaccess) ---
+ErrorDocument 503 /maintenance.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS (keep /.well-known/ excluded so AutoSSL HTTP-01 validation always succeeds)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Allow maintenance page assets and AutoSSL validation paths directly
+  RewriteCond %{REQUEST_URI} ^/(maintenance\.html|favicon\.svg|robots\.txt|images/|\.well-known/)
+  RewriteRule ^ - [L]
+
+  # Serve maintenance page for all other visitor routes with proper 503 status
+  RewriteRule ^ - [R=503,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Retry-After "3600"
+  Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

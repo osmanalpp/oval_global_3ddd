@@ -39,6 +39,50 @@ if (
     oval_send_json(400, ['ok' => false, 'error' => 'bot_blocked']);
 }
 
+// 1b. Cloudflare Turnstile server-side verification (active whenever turnstile_secret_key is set)
+$turnstileSecret = trim((string)($cfg['turnstile_secret_key'] ?? ''));
+if ($turnstileSecret !== '') {
+    $turnstileToken = trim((string)($body['turnstileToken'] ?? ''));
+    if ($turnstileToken === '') {
+        oval_send_json(400, ['ok' => false, 'error' => 'turnstile_required']);
+    }
+
+    $postFields = http_build_query([
+        'secret' => $turnstileSecret,
+        'response' => $turnstileToken,
+        'remoteip' => oval_client_ip(),
+    ]);
+
+    $verifyRaw = false;
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $postFields,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
+        ]);
+        $verifyRaw = curl_exec($ch);
+        curl_close($ch);
+    } else {
+        $ctx = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+                'content' => $postFields,
+                'timeout' => 10,
+            ],
+        ]);
+        $verifyRaw = @file_get_contents('https://challenges.cloudflare.com/turnstile/v0/siteverify', false, $ctx);
+    }
+
+    $verifyJson = is_string($verifyRaw) ? json_decode($verifyRaw, true) : null;
+    if (!is_array($verifyJson) || empty($verifyJson['success'])) {
+        oval_send_json(400, ['ok' => false, 'error' => 'turnstile_failed']);
+    }
+}
+
 // 2. Verify signed HMAC challenge, min human fill time (3s), expiry, and SHA-256 Proof-of-Work
 $challenge = (string)($body['challenge'] ?? '');
 $issuedAt = (int)($body['issuedAt'] ?? 0);

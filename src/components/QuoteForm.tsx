@@ -11,6 +11,7 @@ import {
 import { useLanguage } from '../i18n/LanguageContext';
 import { ScrubbedTextReveal } from './ScrubbedTextReveal';
 import { QuoteMultimodalShowcase, MultimodalFocusMode } from './QuoteMultimodalShowcase';
+import { TURNSTILE_SITE_KEY, TurnstileWidget } from './TurnstileWidget';
 import type { CalculatorQuoteTransfer } from './FreightCalculatorSection';
 import {
   buildPayloadFingerprint,
@@ -86,6 +87,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [securityError, setSecurityError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileError, setTurnstileError] = useState<string | undefined>(undefined);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<
     'idle' | 'direct-dispatch' | 'live-success' | 'live-error'
@@ -259,6 +263,11 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       additionalDetails: sanitizeField(values.additionalDetails, 1200, true),
     };
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setTurnstileError(t.quote.validation.recaptchaRequired);
+      return;
+    }
+
     const fingerprint = buildPayloadFingerprint(sanitizedPayload);
     const securityCheck = evaluateQuoteSecurity({
       honeypotValue: `${honeypot}${honeypotFax}`,
@@ -283,6 +292,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     setValues(sanitizedPayload);
     setSubmitting(true);
     setHasBannerError(false);
+    setTurnstileError(undefined);
 
     try {
       let activeChallenge = challengeRef.current;
@@ -305,6 +315,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
           ...sanitizedPayload,
           company_website: honeypot,
           fax_number: honeypotFax,
+          turnstileToken: turnstileToken || '',
           challenge: activeChallenge.challenge,
           issuedAt: activeChallenge.issuedAt,
           difficulty: activeChallenge.difficulty,
@@ -316,9 +327,23 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
       const data = await response.json().catch(() => ({}));
 
+      if (
+        response.status === 400 &&
+        (data?.error === 'turnstile_required' || data?.error === 'turnstile_failed')
+      ) {
+        setTurnstileError(
+          data?.error === 'turnstile_required'
+            ? t.quote.validation.recaptchaRequired
+            : t.quote.validation.recaptchaFailed
+        );
+        setTurnstileResetKey((k) => k + 1);
+        return;
+      }
+
       if (response.status === 400 && (data?.error === 'bot_blocked' || data?.error === 'challenge_expired')) {
         challengeRef.current = null;
         void fetchChallenge();
+        setTurnstileResetKey((k) => k + 1);
         setSecurityError(t.quote.validation.botError);
         return;
       }
@@ -331,6 +356,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         } else {
           setSecurityError(t.quote.validation.hourlyLimitError);
         }
+        setTurnstileResetKey((k) => k + 1);
         return;
       }
 
@@ -340,11 +366,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
       challengeRef.current = null;
       void fetchChallenge();
+      setTurnstileResetKey((k) => k + 1);
       recordQuoteSubmission(sanitizedPayload.email, fingerprint);
       setSubmitState('live-success');
     } catch {
       challengeRef.current = null;
       void fetchChallenge();
+      setTurnstileResetKey((k) => k + 1);
       setSubmitState('live-error');
     } finally {
       setSubmitting(false);
@@ -356,6 +384,8 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     setErrors({});
     setHasBannerError(false);
     setSecurityError(null);
+    setTurnstileError(undefined);
+    setTurnstileResetKey((k) => k + 1);
     formMountedAtRef.current = Date.now();
     challengeRef.current = null;
     void fetchChallenge();
@@ -885,6 +915,18 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                     className={getFieldClass('additionalDetails')}
                   />
                 </div>
+
+                <TurnstileWidget
+                  language={language}
+                  resetKey={turnstileResetKey}
+                  error={turnstileError}
+                  onChange={(token) => {
+                    setTurnstileToken(token);
+                    if (token && turnstileError) {
+                      setTurnstileError(undefined);
+                    }
+                  }}
+                />
 
                 <div className="pt-2">
                   <button

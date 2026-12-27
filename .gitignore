@@ -11,6 +11,7 @@ dist/
 !.env.example
 deploy/php-api/config.php
 deploy/cpanel-upload/
+deploy/turnstile-update/
 deploy/*.zip
 
 # Editor & OS files

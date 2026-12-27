@@ -12,6 +12,7 @@ dist/
 deploy/php-api/config.php
 deploy/cpanel-upload/
 deploy/turnstile-update/
+deploy/social-update/
 deploy/*.zip
 
 # Editor & OS files

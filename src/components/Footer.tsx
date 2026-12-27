@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Mail, MapPin, MessageCircle, Phone, QrCode, ArrowUpRight, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -9,10 +9,13 @@ import {
   WHATSAPP_CONTAINER_WAREHOUSE,
 } from './WhatsAppWidget';
 
-const FOOTER_SOCIAL_LINKS = [
-  { label: 'LinkedIn', href: '#contact' },
-  { label: 'X / Twitter', href: '#contact' },
-  { label: 'Instagram', href: '#contact' },
+interface SocialLink {
+  label: string;
+  href: string;
+}
+
+const DEFAULT_SOCIAL_LINKS: SocialLink[] = [
+  { label: 'Instagram', href: 'https://www.instagram.com/oval_global_lojistik/' },
 ];
 
 const GOOGLE_MAPS_ADDRESS_URL =
@@ -22,7 +25,32 @@ export const Footer: React.FC = () => {
   const { t, language } = useLanguage();
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
   const [wechatOpen, setWechatOpen] = useState(false);
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>(DEFAULT_SOCIAL_LINKS);
   const year = new Date().getFullYear();
+
+  useEffect(() => {
+    let active = true;
+    fetch('/site-config.json', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cfg) => {
+        if (!active || !cfg || !Array.isArray(cfg.socialLinks)) return;
+        const valid = cfg.socialLinks.filter(
+          (item: unknown): item is SocialLink =>
+            Boolean(item) &&
+            typeof (item as SocialLink).label === 'string' &&
+            typeof (item as SocialLink).href === 'string' &&
+            (item as SocialLink).label.trim().length > 0 &&
+            (item as SocialLink).href.trim().length > 0
+        );
+        setSocialLinks(valid);
+      })
+      .catch(() => {
+        // Keep built-in defaults if site-config.json is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const marqueeItems =
     language === 'tr'
@@ -146,24 +174,31 @@ export const Footer: React.FC = () => {
               </a>
             </div>
 
-            <div className="mt-8">
-              <p className="font-mono text-[10px] font-semibold tracking-[0.22em] text-oval-sky uppercase">
-                {t.footer.followTitle}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {FOOTER_SOCIAL_LINKS.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    aria-label={social.label}
-                    className="focus-ring-dark inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-blue-100 transition-colors hover:border-oval-sky hover:text-white"
-                  >
-                    <span>{social.label}</span>
-                    <ArrowUpRight className="h-3 w-3" />
-                  </a>
-                ))}
+            {socialLinks.length > 0 && (
+              <div className="mt-8">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.22em] text-oval-sky uppercase">
+                  {t.footer.followTitle}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {socialLinks.map((social) => {
+                    const isExternal = /^https?:\/\//i.test(social.href);
+                    return (
+                      <a
+                        key={`${social.label}-${social.href}`}
+                        href={social.href}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        aria-label={social.label}
+                        className="focus-ring-dark inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-blue-100 transition-colors hover:border-oval-sky hover:text-white"
+                      >
+                        <span>{social.label}</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Navigation Links */}

@@ -26,23 +26,28 @@ export const Footer: React.FC = () => {
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
   const [wechatOpen, setWechatOpen] = useState(false);
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(DEFAULT_SOCIAL_LINKS);
-  const year = new Date().getFullYear();
+  const [copyrightYear, setCopyrightYear] = useState<string>('2019');
 
   useEffect(() => {
     let active = true;
     fetch('/site-config.json', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((cfg) => {
-        if (!active || !cfg || !Array.isArray(cfg.socialLinks)) return;
-        const valid = cfg.socialLinks.filter(
-          (item: unknown): item is SocialLink =>
-            Boolean(item) &&
-            typeof (item as SocialLink).label === 'string' &&
-            typeof (item as SocialLink).href === 'string' &&
-            (item as SocialLink).label.trim().length > 0 &&
-            (item as SocialLink).href.trim().length > 0
-        );
-        setSocialLinks(valid);
+        if (!active || !cfg) return;
+        if (typeof cfg.copyrightYear === 'string' && cfg.copyrightYear.trim().length > 0) {
+          setCopyrightYear(cfg.copyrightYear.trim());
+        }
+        if (Array.isArray(cfg.socialLinks)) {
+          const valid = cfg.socialLinks.filter(
+            (item: unknown): item is SocialLink =>
+              Boolean(item) &&
+              typeof (item as SocialLink).label === 'string' &&
+              typeof (item as SocialLink).href === 'string' &&
+              (item as SocialLink).label.trim().length > 0 &&
+              (item as SocialLink).href.trim().length > 0
+          );
+          setSocialLinks(valid);
+        }
       })
       .catch(() => {
         // Keep built-in defaults if site-config.json is unavailable
@@ -362,7 +367,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Legal Bar */}
         <div className="mt-8 flex flex-col items-start justify-between gap-4 font-mono text-[11px] tracking-wider text-blue-200/65 sm:flex-row sm:items-center">
-          <p>{t.footer.copyright.replace('{year}', String(year))}</p>
+          <p>{t.footer.copyright.replace('{year}', copyrightYear)}</p>
           <div className="flex items-center gap-6">
             <button
               type="button"
